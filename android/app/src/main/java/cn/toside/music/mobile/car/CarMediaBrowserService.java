@@ -3,7 +3,6 @@ package cn.toside.music.mobile.car;
 import android.os.Bundle;
 import android.support.v4.media.MediaBrowserCompat;
 import android.support.v4.media.MediaDescriptionCompat;
-import android.support.v4.media.MediaMetadataCompat;
 import android.support.v4.media.session.MediaSessionCompat;
 
 import androidx.annotation.NonNull;
@@ -89,14 +88,12 @@ public class CarMediaBrowserService extends MediaBrowserServiceCompat {
     }
 
     List<MediaBrowserCompat.MediaItem> items = new ArrayList<>();
-    MediaMetadataCompat metadata = MediaKeyRouter.getCurrentMetadata(this);
     String title = "LX Music";
     String subtitle = "点击继续播放";
-    if (metadata != null) {
-      String name = metadata.getString(MediaMetadataCompat.METADATA_KEY_TITLE);
-      String artist = metadata.getString(MediaMetadataCompat.METADATA_KEY_ARTIST);
-      if (name != null && name.length() > 0) title = name;
-      if (artist != null && artist.length() > 0) subtitle = artist;
+    String[] nowPlaying = MediaKeyRouter.getNowPlaying(this);
+    if (nowPlaying != null) {
+      if (nowPlaying[0].length() > 0) title = nowPlaying[0];
+      if (nowPlaying[1].length() > 0) subtitle = nowPlaying[1];
     }
 
     MediaDescriptionCompat description = new MediaDescriptionCompat.Builder()

@@ -9,10 +9,10 @@ import android.view.KeyEvent;
 import androidx.core.content.ContextCompat;
 import androidx.media.session.MediaButtonReceiver;
 
-import android.support.v4.media.MediaMetadataCompat;
-import android.support.v4.media.session.MediaControllerCompat;
-import android.support.v4.media.session.MediaSessionManager;
-import android.support.v4.media.session.PlaybackStateCompat;
+import android.media.MediaMetadata;
+import android.media.session.MediaController;
+import android.media.session.MediaSessionManager;
+import android.media.session.PlaybackState;
 
 import java.util.List;
 
@@ -102,20 +102,18 @@ public final class MediaKeyRouter {
           (MediaSessionManager) context.getSystemService(Context.MEDIA_SESSION_SERVICE);
       if (manager == null) return false;
 
-      // getActiveSessions(null) 在同一个 uid 下能看到本 app 自己的会话；
-      // 个别固件会直接抛 SecurityException，所以整体兜住。
-      List<android.media.session.MediaController> raw = manager.getActiveSessions(null);
+      // 同一个 uid 下能看到本 app 自己的会话；个别固件会直接抛 SecurityException，整体兜住。
+      List<MediaController> raw = manager.getActiveSessions(null);
       if (raw == null || raw.isEmpty()) return false;
 
-      MediaControllerCompat target = null;
-      for (android.media.session.MediaController c : raw) {
+      MediaController target = null;
+      for (MediaController c : raw) {
         if (c == null || c.getPackageName() == null) continue;
         if (!context.getPackageName().equals(c.getPackageName())) continue;
-        MediaControllerCompat compat = new MediaControllerCompat(context, c.getSessionToken());
-        if (target == null) target = compat;
-        PlaybackStateCompat state = compat.getPlaybackState();
-        if (state != null && state.getState() == PlaybackStateCompat.STATE_PLAYING) {
-          target = compat;
+        if (target == null) target = c;
+        PlaybackState state = c.getPlaybackState();
+        if (state != null && state.getState() == PlaybackState.STATE_PLAYING) {
+          target = c;
           break;
         }
       }
@@ -164,19 +162,23 @@ public final class MediaKeyRouter {
   }
 
   /** 读取当前会话的曲目信息，供车机媒体浏览器展示 */
-  public static MediaMetadataCompat getCurrentMetadata(Context context) {
+  public static String[] getNowPlaying(Context context) {
     try {
       MediaSessionManager manager =
           (MediaSessionManager) context.getSystemService(Context.MEDIA_SESSION_SERVICE);
       if (manager == null) return null;
-      List<android.media.session.MediaController> raw = manager.getActiveSessions(null);
+      List<MediaController> raw = manager.getActiveSessions(null);
       if (raw == null) return null;
-      for (android.media.session.MediaController c : raw) {
+      for (MediaController c : raw) {
         if (c == null || c.getPackageName() == null) continue;
         if (!context.getPackageName().equals(c.getPackageName())) continue;
-        MediaControllerCompat compat = new MediaControllerCompat(context, c.getSessionToken());
-        MediaMetadataCompat metadata = compat.getMetadata();
-        if (metadata != null) return metadata;
+        MediaMetadata metadata = c.getMetadata();
+        if (metadata == null) continue;
+        CharSequence title = metadata.getDescription().getTitle();
+        CharSequence artist = metadata.getDescription().getSubtitle();
+        if (title != null && title.length() > 0) {
+          return new String[] { title.toString(), artist == null ? "" : artist.toString() };
+        }
       }
     } catch (Throwable e) {
       Log.w(TAG, "读取会话元数据失败: " + e);
