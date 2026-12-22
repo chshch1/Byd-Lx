@@ -4,6 +4,8 @@ import initTheme from './theme'
 import initI18n from './i18n'
 import initUserApi from './userApi'
 import initPlayer from './player'
+import { initCarMedia } from '@/plugins/car'
+import { initVoiceCommand } from './voiceCommand'
 import dataInit from './dataInit'
 import initSync from './sync'
 import initCommonState from './common'
@@ -55,6 +57,10 @@ export default async() => {
   bootLog('Playback Service Registered.')
   await initPlayer(setting)
   bootLog('Player inited.')
+  await initCarMedia()
+  bootLog('Car media inited.')
+  void initVoiceCommand()
+  bootLog('Voice command inited.')
   await dataInit(setting)
   bootLog('Data inited.')
   await initCommonState(setting)

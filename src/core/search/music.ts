@@ -8,6 +8,9 @@ export const setSource: typeof searchMusicActions['setSource'] = (source) => {
 export const setSearchText: typeof searchMusicActions['setSearchText'] = (text) => {
   searchMusicActions.setSearchText(text)
 }
+export const notifySearchTextUpdated = (text: string) => {
+  global.state_event.searchTextUpdated(text)
+}
 export const setListInfo: typeof searchMusicActions.setListInfo = (result, id, page) => {
   return searchMusicActions.setListInfo(result, id, page)
 }

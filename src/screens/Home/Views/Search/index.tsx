@@ -55,8 +55,16 @@ export default () => {
     }
     global.app_event.on('searchTypeChanged', handleTypeChange)
 
+    // 比亚迪语音点歌：外部设置搜索词后刷新列表
+    const handleSearchTextUpdated = (text: string) => {
+      headerBarRef.current?.setText(text)
+      listRef.current?.loadList(text, searchInfo.current.source, searchInfo.current.searchType)
+    }
+    global.state_event.on('searchTextUpdated', handleSearchTextUpdated)
+
     return () => {
       global.app_event.off('searchTypeChanged', handleTypeChange)
+      global.state_event.off('searchTextUpdated', handleSearchTextUpdated)
     }
   }, [])
 

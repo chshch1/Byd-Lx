@@ -1,7 +1,7 @@
 {
   "name": "lx-music-mobile",
-  "version": "1.9.4",
-  "versionCode": 81,
+  "version": "1.9.4-byd",
+  "versionCode": 82,
   "private": true,
   "scripts": {
     "dev": "react-native run-android --active-arch-only",
@@ -20,7 +20,8 @@
     "clear": "cd android && gradlew.bat clean",
     "clear:full": "git clean -fdx -e android/keystore.properties -e android/app/*.keystore",
     "build:theme": "node src/theme/themes/createThemes.js",
-    "publish": "node publish"
+    "publish": "node publish",
+    "postinstall": "node scripts/patch-track-player.js"
   },
   "engines": {
     "node": ">= 18",

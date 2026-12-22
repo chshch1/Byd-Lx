@@ -10,10 +10,12 @@ import com.reactnativenavigation.react.NavigationReactNativeHost;
 import java.util.List;
 
 import cn.toside.music.mobile.cache.CachePackage;
+import cn.toside.music.mobile.car.CarMediaPackage;
 import cn.toside.music.mobile.crypto.CryptoPackage;
 import cn.toside.music.mobile.lyric.LyricPackage;
 import cn.toside.music.mobile.userApi.UserApiPackage;
 import cn.toside.music.mobile.utils.UtilsPackage;
+import cn.toside.music.mobile.voice.VoicePackage;
 
 public class MainApplication extends NavigationApplication {
 
@@ -35,6 +37,8 @@ public class MainApplication extends NavigationApplication {
           packages.add(new UtilsPackage());
           packages.add(new CryptoPackage());
           packages.add(new UserApiPackage());
+          packages.add(new CarMediaPackage());
+          packages.add(new VoicePackage());
           return packages;
         }
 

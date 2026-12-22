@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-misused-promises */
 import TrackPlayer, { State as TPState, Event as TPEvent } from 'react-native-track-player'
+import { reportVoiceState } from '@/utils/nativeModules/voice'
 // import { store } from '@/store'
 // import { action as playerAction, STATUS } from '@/store/modules/player'
 import { isTempId, isEmpty } from './utils'
@@ -9,6 +10,17 @@ import { getCurrentTrackId } from './playList'
 import { pause, play, playNext, playPrev } from '@/core/player/player'
 
 let isInitialized = false
+
+// 车机（比亚迪小迪）需要 app 主动上报当前播放状态，才能在车机侧显示/续控
+const reportVoiceTrack = async(playing: boolean) => {
+  try {
+    const track = await TrackPlayer.getActiveTrack()
+    if (!track?.title) return
+    reportVoiceState(playing, String(track.title), String(track.artist ?? ''))
+  } catch (err: any) {
+    console.log('reportVoiceTrack error:', err?.message)
+  }
+}
 
 // let retryTrack: LX.Player.Track | null = null
 // let retryGetUrlId: string | null = null
@@ -89,10 +101,12 @@ const registerPlaybackService = async() => {
       case TPState.Paused:
         global.app_event.playerPause()
         global.app_event.pause()
+        void reportVoiceTrack(false)
         break
       case TPState.Playing:
         global.app_event.playerPlaying()
         global.app_event.play()
+        void reportVoiceTrack(true)
         break
       case TPState.Buffering:
         global.app_event.pause()

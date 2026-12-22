@@ -16,6 +16,10 @@ import { type I18n } from '@/lang'
 // }
 
 export class StateEvent extends Event {
+  searchTextUpdated(text: string) {
+    this.emit('searchTextUpdated', text)
+  }
+
   configUpdated(keys: Array<keyof LX.AppSetting>, setting: Partial<LX.AppSetting>) {
     this.emit('configUpdated', keys, setting)
   }
