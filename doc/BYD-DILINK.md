@@ -1,6 +1,7 @@
 # 比亚迪 DiLink（车机）适配说明
 
-本分支在官方 `lx-music-mobile` v1.9.4 之上增加了车机适配层。比亚迪侧的语音协议部分移植自社区项目
+本项目 **BydLX（中文名：洛雪音乐）** 基于官方 `lx-music-mobile` v1.9.4 二次开发，
+自身版本号从 0.1.0 重新起算（tag: `v0.1.0`），在官方版本之上增加了车机适配层。比亚迪侧的语音协议部分移植自社区项目
 [heyuzaixian1-cell/lx-music-Byd](https://github.com/heyuzaixian1-cell/lx-music-Byd)（其 BYD 部分又源自
 [XuMaoyin/ddmusic](https://github.com/XuMaoyin/ddmusic)），媒体会话/媒体键部分是本项目新增。
 
@@ -99,7 +100,7 @@ JS 侧：
 npm install                 # 会自动执行 scripts/patch-track-player.js
 cd android
 ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
-# 产物：android/app/build/outputs/apk/release/LX Music-v1.9.4-byd-arm64-v8a.apk
+# 产物：android/app/build/outputs/apk/release/BydLX-v0.1.0-arm64-v8a.apk
 ```
 
 ### 关键：让车机"默认音乐"能选到它
