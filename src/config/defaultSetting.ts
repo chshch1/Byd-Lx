@@ -1,33 +1,33 @@
 const defaultSetting: LX.AppSetting = {
   version: '2.2',
-  'common.isAutoTheme': false,
+  'common.isAutoTheme': true,
   'common.langId': null,
   'common.apiSource': '',
-  'common.sourceNameType': 'alias',
+  'common.sourceNameType': 'real',
   'common.shareType': 'system',
   'common.isAgreePact': true,
   'common.autoHidePlayBar': true,
   'common.drawerLayoutPosition': 'left',
   'common.homePageScroll': true,
   'common.allowProgressBarSeek': true,
-  'common.showBackBtn': false,
+  'common.showBackBtn': true,
   'common.showExitBtn': true,
-  'common.useSystemFileSelector': true,
+  'common.useSystemFileSelector': false,
   'common.alwaysKeepStatusbarHeight': false,
 
   'player.isShowVoiceTip': true,
-  'player.startupAutoPlay': false,
-  'player.startupPushPlayDetailScreen': false,
+  'player.startupAutoPlay': true,
+  'player.startupPushPlayDetailScreen': true,
   'player.togglePlayMethod': 'listLoop',
-  'player.playQuality': '128k',
-  'player.isSavePlayTime': false,
+  'player.playQuality': '320k',
+  'player.isSavePlayTime': true,
   'player.volume': 1,
   'player.playbackRate': 1,
   'player.cacheSize': '1024',
   'player.timeoutExit': '',
   'player.timeoutExitPlayed': true,
   'player.isAutoCleanPlayedList': false,
-  'player.isHandleAudioFocus': true,
+  'player.isHandleAudioFocus': false,
   'player.isEnableAudioOffload': false,
   'player.isShowLyricTranslation': false,
   'player.isShowLyricRoma': false,
@@ -43,15 +43,15 @@ const defaultSetting: LX.AppSetting = {
   'playDetail.horizontal.style.lrcFontSize': 220,
   'playDetail.isShowLyricProgressSetting': false,
 
-  'desktopLyric.enable': false,
+  'desktopLyric.enable': true,
   'desktopLyric.isLock': false,
   'desktopLyric.width': 100,
-  'desktopLyric.maxLineNum': 5,
-  'desktopLyric.isSingleLine': false,
+  'desktopLyric.maxLineNum': 3,
+  'desktopLyric.isSingleLine': true,
   'desktopLyric.showToggleAnima': true,
   'desktopLyric.position.x': 0,
   'desktopLyric.position.y': 0,
-  'desktopLyric.textPosition.x': 'left',
+  'desktopLyric.textPosition.x': 'center',
   'desktopLyric.textPosition.y': 'top',
   'desktopLyric.style.fontSize': 180,
   'desktopLyric.style.opacity': 100,
@@ -59,12 +59,12 @@ const defaultSetting: LX.AppSetting = {
   'desktopLyric.style.lyricPlayedColor': 'rgba(7, 197, 86, 1)',
   'desktopLyric.style.lyricShadowColor': 'rgba(0, 0, 0, 0.6)',
 
-  'search.isShowHotSearch': false,
-  'search.isShowHistorySearch': false,
+  'search.isShowHotSearch': true,
+  'search.isShowHistorySearch': true,
 
-  'list.isClickPlayList': false,
+  'list.isClickPlayList': true,
   'list.isShowSource': true,
-  'list.isShowAlbumName': false,
+  'list.isShowAlbumName': true,
   'list.isShowInterval': true,
   'list.isSaveScrollLocation': true,
   'list.addMusicLocationType': 'top',
@@ -74,19 +74,13 @@ const defaultSetting: LX.AppSetting = {
   'sync.enable': false,
 
   // 'theme.id': 'blue_plus',
-  'theme.id': 'green',
-  'theme.lightId': 'green',
+  'theme.id': 'ming',
+  'theme.lightId': 'ming',
   'theme.darkId': 'black',
   'theme.hideBgDark': false,
   'theme.dynamicBg': false,
   'theme.fontShadow': false,
 }
 
-
-// 使用新年皮肤
-if (new Date().getMonth() < 2) {
-  defaultSetting['theme.id'] = 'happy_new_year'
-  defaultSetting['desktopLyric.style.lyricPlayedColor'] = 'rgba(255, 18, 34, 1)'
-}
 
 export default defaultSetting
