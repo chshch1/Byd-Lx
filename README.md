@@ -1,117 +1,177 @@
-<p align="center"><a href="https://github.com/lyswhut/lx-music-mobile"><img width="200" src="https://github.com/lyswhut/lx-music-mobile/blob/master/doc/images/icon.png" alt="lx-music logo"></a></p>
+<div align="center">
 
-<h1 align="center">LX Music 移动版</h1>
+<img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="76" height="76" alt="BydLX Logo" />
+
+# 洛雪音乐 · BydLX
 
 <p align="center">
-  <a href="https://github.com/lyswhut/lx-music-mobile/releases"><img src="https://img.shields.io/github/release/lyswhut/lx-music-mobile" alt="Release version"></a>
-  <a href="https://github.com/lyswhut/lx-music-mobile/actions/workflows/release.yml"><img src="https://github.com/lyswhut/lx-music-mobile/workflows/Build/badge.svg" alt="Build status"></a>
-  <a href="https://github.com/lyswhut/lx-music-mobile/actions/workflows/beta-pack.yml"><img src="https://github.com/lyswhut/lx-music-mobile/workflows/Build%20Beta/badge.svg" alt="Build status"></a>
-  <a href="https://github.com/facebook/react-native"><img src="https://img.shields.io/github/package-json/dependency-version/lyswhut/lx-music-mobile/react-native/master" alt="React native version"></a>
-  <!-- <a href="https://github.com/lyswhut/lx-music-mobile/releases"><img src="https://img.shields.io/github/downloads/lyswhut/lx-music-mobile/latest/total" alt="Downloads"></a> -->
-  <a href="https://github.com/lyswhut/lx-music-mobile/tree/dev"><img src="https://img.shields.io/github/package-json/v/lyswhut/lx-music-mobile/dev" alt="Dev branch version"></a>
-  <!-- <a href="https://github.com/lyswhut/lx-music-mobile/blob/master/LICENSE"><img src="https://img.shields.io/github/license/lyswhut/lx-music-mobile" alt="License"></a> -->
+  <strong>比亚迪 DiLink 车机版音乐播放器 · 默认音乐 / 方向盘切歌 / 小迪语音点歌</strong>
 </p>
 
-<p align="center">一个基于 React Native 开发的音乐软件</p>
+<p align="center">
+  <a href="https://github.com/chshch1/Byd-Lx/releases/latest">
+    <img src="https://img.shields.io/github/v/release/chshch1/Byd-Lx?label=Release&color=006874&logo=github&style=flat" alt="Release" />
+  </a>
+  <a href="https://developer.android.com">
+    <img src="https://img.shields.io/badge/Platform-DiLink%20%2F%20Android%20%E8%BD%A6%E6%9C%BA-3DDC84?style=flat&logo=android" alt="Platform" />
+  </a>
+  <a href="https://reactnative.dev">
+    <img src="https://img.shields.io/badge/React%20Native-0.73-61DAFB?style=flat&logo=react" alt="React Native" />
+  </a>
+  <a href="https://github.com/chshch1/Byd-Lx/blob/master/LICENSE">
+    <img src="https://img.shields.io/badge/License-Apache--2.0-E91E63?style=flat" alt="License" />
+  </a>
+</p>
 
-## 说明
-
-所用技术栈：
-
-- React Native
-- Redux
-
-已支持的平台：
-
-- Android 5 及以上
-
-***注：目前没有计划支持 iOS 和 HarmonyOS NEXT**。*<br>
-*桌面版项目地址：<https://github.com/lyswhut/lx-music-desktop>*<br>
-*LX Music 项目发展调整与新项目计划：https://github.com/lyswhut/lx-music-desktop/issues/1912*
-
-软件变化请查看[更新日志](https://github.com/lyswhut/lx-music-mobile/blob/master/CHANGELOG.md)。
-
-软件下载请查看 [GitHub Releases](https://github.com/lyswhut/lx-music-mobile/releases)。
-
-使用常见问题请参阅[移动版常见问题](https://lyswhut.github.io/lx-music-doc/mobile/faq)。
-
-目前本项目的原始发布地址只有 [**GitHub**](https://github.com/lyswhut/lx-music-mobile/releases)，其他渠道均为第三方转载发布，与本项目无关！
-
-为了提高使用门槛，本软件内的默认设置、UI 操作不以新手友好为目标，所以使用前建议先根据你的喜好浏览调整一遍软件设置，阅读一遍[音乐播放列表机制](https://lyswhut.github.io/lx-music-doc/mobile/faq/playlist)。
-
-### 数据同步服务
-
-从 v1.0.0 起，我们发布了一个独立的[数据同步服务](https://github.com/lyswhut/lx-music-sync-server#readme)。如果你有服务器，可以将其部署到服务器上作为私人多端同步服务使用，详情看该项目说明。
-
-## 贡献代码
-
-本项目欢迎 PR，但为了 PR 能顺利合并，需要注意以下几点：
-
-- 对于添加新功能的 PR，建议在提交 PR 前先创建 Issue 进行说明，以确认该功能是否确实需要；
-- 对于修复 bug 的 PR，请提供修复前后的说明及重现方式；
-- 对于其他类型的 PR，则适当附上说明。
-
-贡献代码步骤：
-
-1. 参照[源码使用方法](https://lyswhut.github.io/lx-music-doc/mobile/use-source-code)设置开发环境；
-2. 克隆本仓库代码并切换至 `dev` 分支进行开发；
-3. 提交 PR 至 `dev` 分支。
-
-<!--
-## 用户界面
-
-<p><img width="100%" src="https://github.com/lyswhut/lx-music-mobile/blob/master/doc/images/app.png" alt="lx-music mobile UI"></p> -->
-
-## 项目协议
-
-本项目基于 [Apache License 2.0](https://github.com/lyswhut/lx-music-mobile/blob/master/LICENSE) 许可证发行，以下协议是对于 Apache License 2.0 的补充，如有冲突，以以下协议为准。
+</div>
 
 ---
 
-*词语约定：本协议中的“本项目”指 LX Music（洛雪音乐）移动版项目；“使用者”指签署本协议的使用者；“官方音乐平台”指对本项目内置的包括酷我、酷狗、咪咕等音乐源的官方平台统称；“版权数据”指包括但不限于图像、音频、名字等在内的他人拥有所属版权的数据。*
+## 📖 项目简介
 
-### 一、数据来源
+**洛雪音乐（BydLX）** 是基于官方 [lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) v1.9.4 二次开发的车机版本，解决官方版装进比亚迪 DiLink 后「能被点开、但不被系统当成音乐应用」的问题：不会出现在默认音乐列表里，方向盘媒体键按了没反应，喊小迪点歌也没人应答。
 
-1.1 本项目的各官方平台在线数据来源原理是从其公开服务器中拉取数据（与未登录状态在官方平台 APP 获取的数据相同），经过对数据简单地筛选与合并后进行展示，因此本项目不对数据的合法性、准确性负责。
-
-1.2 本项目本身没有获取某个音频数据的能力，本项目使用的在线音频数据来源来自软件设置内“自定义源”设置所选择的“源”返回的在线链接。例如播放某首歌，本项目所做的只是将希望播放的歌曲名、艺术家等信息传递给“源”，若“源”返回了一个链接，则本项目将认为这就是该歌曲的音频数据而进行使用，至于这是不是正确的音频数据本项目无法校验其准确性，所以使用本项目的过程中可能会出现希望播放的音频与实际播放的音频不对应或者无法播放的问题。
-
-1.3 本项目的非官方平台数据（例如“我的列表”内列表）来自使用者本地系统或者使用者连接的同步服务，本项目不对这些数据的合法性、准确性负责。
-
-### 二、版权数据
-
-2.1 使用本项目的过程中可能会产生版权数据。对于这些版权数据，本项目不拥有它们的所有权。为了避免侵权，使用者务必在 **24 小时内** 清除使用本项目的过程中所产生的版权数据。
-
-### 三、音乐平台别名
-
-3.1 本项目内的官方音乐平台别名为本项目内对官方音乐平台的一个称呼，不包含恶意。如果官方音乐平台觉得不妥，可联系本项目更改或移除。
-
-### 四、资源使用
-
-4.1 本项目内使用的部分包括但不限于字体、图片等资源来源于互联网。如果出现侵权可联系本项目移除。
-
-### 五、免责声明
-
-5.1 由于使用本项目产生的包括由于本协议或由于使用或无法使用本项目而引起的任何性质的任何直接、间接、特殊、偶然或结果性损害（包括但不限于因商誉损失、停工、计算机故障或故障引起的损害赔偿，或任何及所有其他商业损害或损失）由使用者负责。
-
-### 六、使用限制
-
-6.1 本项目完全免费，且开源发布于 GitHub 面向全世界人用作对技术的学习交流。本项目不对项目内的技术可能存在违反当地法律法规的行为作保证。
-
-6.2 **禁止在违反当地法律法规的情况下使用本项目。** 对于使用者在明知或不知当地法律法规不允许的情况下使用本项目所造成的任何违法违规行为由使用者承担，本项目不承担由此造成的任何直接、间接、特殊、偶然或结果性责任。
-
-### 七、版权保护
-
-7.1 音乐平台不易，请尊重版权，支持正版。
-
-### 八、非商业性质
-
-8.1 本项目仅用于对技术可行性的探索及研究，不接受任何商业（包括但不限于广告等）合作及捐赠。
-
-### 九、接受协议
-
-9.1 若你使用了本项目，即代表你接受本协议。
+- **默认音乐**：包名伪装成 `com.netease.cloudmusic.iot`（网易云车机版），配合 `MUSIC_PLAYER` / `APP_MUSIC` 意图过滤器进入系统默认音乐候选列表。
+- **方向盘切歌**：补上 `react-native-track-player` 缺失的 MediaSession 配置（`FLAG_HANDLES_MEDIA_BUTTONS`、`setSessionActivity`、暂停时不注销会话），并新增原生媒体键接收器，上一个 / 下一个 / 暂停 / 播放直接生效。
+- **小迪语音点歌**：移植社区已被实车验证的 AUTOVOICE 协议（注册 `com.byd.autovoice`、监听 `com.byd.action.AUTOVOICE_SEARCH`、播放状态回传），语音说“放首歌”即由本应用搜索并播放。
+- **升级自持**：版本检查与 APK 下载都指向本仓库，不再连上游。
 
 ---
 
-若对此有疑问请 mail to: lyswhut+qq.com (请将 `+` 替换成 `@`)
+## 🆕 v0.1.0 更新要点
+
+- **版本从零起算**：应用名改为「洛雪音乐」/ `BydLX`，versionName `0.1.0`、versionCode 1（白名单包名版经 `-PtestAppId` 偏移为 1003），与上游 v1.9.x 版本线彻底分开。
+- **首个车机能力打包**：默认音乐意图、媒体键接收器、`MediaBrowserService`、开机自启、语音广播接收器全部进包。
+- **白名单包名优先**：Release 只提供 `BydLX-v0.1.0.apk`（`com.netease.cloudmusic.iot`），装完即在系统默认音乐列表可选。
+- **升级地址改为本仓库**：`src/utils/version.js` 用 `UPDATE_REPO = 'chshch1/Byd-Lx'`，信息取 `publish/version.json`，整包取 `releases/download/v{version}/BydLX-v{version}.apk`。
+
+---
+
+## ✨ 功能
+
+### 官方能力（原样保留）
+
+- 在线搜索聚合、歌单、排行榜、我的列表、试听列表、歌词与桌面歌词、自定义源、备份恢复。
+- 播放器基于 `react-native-track-player`（lyswhut fork）+ ExoPlayer，支持通知栏控制与蓝牙歌词。
+
+### 车机适配（本仓库改动）
+
+| 目标 | 原版行为 | 本版实现 |
+| --- | --- | --- |
+| 设为默认音乐 | 仅声明为普通播放器 | 包名白名单 + `MUSIC_PLAYER`/`APP_MUSIC` 意图过滤器，进系统默认音乐候选 |
+| 方向盘切歌 | MediaSession 未声明媒体键能力，按键不会被投递 | RNTP 补丁声明 `FLAG_HANDLES_MEDIA_BUTTONS` + `MediaKeyRouter` 原生分发到 JS |
+| 通知栏/锁屏恢复 | 暂停时 `setActive(false)`，会话注销 | 补丁改为暂停保持会话活跃，媒体键随时可唤醒 |
+| 语音点歌 | 无 | `VoiceReceiver` 监听 `com.byd.action.AUTOVOICE_SEARCH` 等广播，转 JS 搜索并播放，回传 `NOTIFY_AUTOVOICE_CURRENT_STATE` |
+| 开机可用 | 无 | `BootReceiver` 处理 `BOOT_COMPLETED`，恢复播放服务注册 |
+| 车机端点击 | 无 | `MainActivity` 处理 `onNewIntent` 车机动作（播放/暂停/搜索） |
+
+### 语音协议（移植自社区二开）
+
+- 酷我车机协议：`cn.kuwo.kwmusicauto.action.*`
+- 比亚迪语音：`com.byd.action.AUTOVOICE_*`，向 `com.byd.autovoice` 注册并上报当前播放状态
+- 设置项：设置 → 播放设置 → 「语音提示」开关（是否播报语音应答）
+
+---
+
+## 🏗️ 目录结构
+
+```text
+Byd-Lx/
+├── android/app/src/main/
+│   ├── AndroidManifest.xml       默认音乐意图、媒体键、MediaBrowser、语音与开机广播声明
+│   ├── java/cn/toside/music/mobile/
+│   │   ├── car/                  车机层：MediaKeyRouter、MediaKeyReceiver、CarMediaBrowserService、CarMediaModule(Package)、BootReceiver
+│   │   ├── voice/                语音层（移植）：VoiceReceiver、Registrar、RelayActivity、Settings、PendingStore、Module、Event、StateReporter、WakeReceiver、Package
+│   │   ├── MainActivity.java     车机 onNewIntent / onCreate 动作处理
+│   │   └── MainApplication.java  注册 CarMediaPackage + VoicePackage
+│   └── res/values/strings.xml    应用名「洛雪音乐」
+├── scripts/patch-track-player.js RNTP 补丁（媒体键能力、会话保活、session activity）
+├── src/
+│   ├── plugins/car/index.ts      车机桥接（媒体键事件 → 播放控制）
+│   ├── core/init/voiceCommand.ts 语音指令处理
+│   ├── utils/nativeModules/voice.ts 语音原生模块封装
+│   ├── core/init/deeplink/musicAction.js 外部/语音搜索动作
+│   └── utils/version.js          升级检查与下载地址（本仓库）
+├── publish/version.json          升级信息文件
+├── doc/BYD-DILINK.md             车机适配说明、构建参数、自检命令、已知限制
+├── metro.config.js               Metro 排除原生目录（inotify 上限低的环境必需）
+└── .github/workflows/build-byd.yml 出包工作流（workflow_dispatch / byd-* tag）
+```
+
+---
+
+## 🛠️ 技术栈
+
+| 模块 | 方案 |
+| :--- | :--- |
+| 框架 | React Native 0.73（TypeScript + JavaScript 混编） |
+| 播放 | `react-native-track-player`（lyswhut fork，已打补丁）+ ExoPlayer |
+| 车机 | Android 原生 Java：`MediaSessionManager`、`MediaSession`、`MediaBrowserService`、`BroadcastReceiver` |
+| 构建 | Gradle 8.8 + AGP 8.6.1 + JDK 17，`compileSdk 36` / `minSdk 21` / `targetSdk 29` |
+| 打包 | `-PreactNativeArchitectures=arm64-v8a`（车机几乎只用 arm64，控制体积） |
+| 签名 | 本地 `android/app/lxmusic-byd.keystore`（不入库），口令与别名均为 `lxmusicbyd` |
+| 升级 | `publish/version.json` + GitHub Release 资产 `BydLX-v{version}.apk` |
+
+---
+
+## 🚀 构建与运行
+
+```bash
+# 环境（本机已验证）
+export JAVA_HOME=/path/to/jdk-17
+export ANDROID_HOME=/path/to/android-sdk && export ANDROID_SDK_ROOT=$ANDROID_HOME
+
+cd android
+
+# 白名单包名版（进默认音乐列表，Release 用的就是这个）
+./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a \
+  -PtestAppId=com.netease.cloudmusic.iot
+
+# 标准包名版（cn.toside.music.mobile，与白名单版互斥安装）
+./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+```
+
+产物：`android/app/build/outputs/apk/release/BydLX-v0.1.0-arm64-v8a.apk`。
+
+低配构建机上可能遇到的两个坑（仓库内已修）：
+
+- **RN 自动链接超时**：`node cli.js config` 过慢时 Gradle 报 `ReactNativeModules$_getReactNativeConfig_closure17`，可把配置预生成到 `android/autolinking.rnconfig.json`（已在 `.gitignore`）。
+- **Metro 监听超限**：`ENOSPC: System limit for number of file watchers reached`，已通过 `metro.config.js` 的 `resolver.blockList` 排除 `node_modules/*/{android,ios,windows}`、`android/build`、`.git`。
+
+---
+
+## 📦 安装与车机设置
+
+1. 下载 `BydLX-v0.1.0.apk`，车机端用 U 盘或浏览器安装（需允许未知来源）。
+2. 首次打开后进「设置 → 播放设置」，按需开启「语音提示」。
+3. 系统「默认音乐」/「媒体」设置里选择「洛雪音乐」——若列表里没有，重启一次车机再找（包名白名单需要开机扫描）。
+4. 方向盘：上一曲 / 下一曲 / 暂停 / 播放直接生效；车机上的硬件「媒体」键被 BYD 窗口管理器拦截，普通应用无法接管。
+5. 验证安装状态：
+
+```bash
+adb shell dumpsys package com.netease.cloudmusic.iot | grep -E "versionName|MUSIC_PLAYER"
+adb shell dumpsys media_session | grep -i lxmusic
+```
+
+---
+
+## 🔗 关联仓库
+
+- [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile)：上游项目（本仓库基于 v1.9.4）。
+- [heyuzaixian1-cell/lx-music-Byd](https://github.com/heyuzaixian1-cell/lx-music-Byd)：社区比亚迪二开，语音协议与白名单包名思路来源。
+- [XuMaoyin/ddmusic](https://github.com/XuMaoyin/ddmusic)：上述项目 BYD 部分的原始实现（酷我车机协议 + AUTOVOICE）。
+- [chshch1/TV-Store](https://github.com/chshch1/TV-Store)、[chshch1/TV-Launcher](https://github.com/chshch1/TV-Launcher)：同作者的车机 / TV 侧项目。
+
+---
+
+## ⚠️ 免责声明
+
+本项目仅为个人车机自用而做的适配，不内置任何音乐内容，在线播放能力取决于用户自行配置的音源与网络环境；伪装包名只为进入车机默认音乐列表，请自行评估安装风险，与汽车厂商、网易云音乐及上游作者无关。
+
+## 📄 许可证
+
+[Apache License 2.0](LICENSE)，与上游 lx-music-mobile 一致。
+
+## 📚 更多文档
+
+- [doc/BYD-DILINK.md](doc/BYD-DILINK.md)：车机适配全量改动清单、构建参数、车机侧配置与已知限制。
