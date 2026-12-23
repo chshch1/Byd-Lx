@@ -1,0 +1,109 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_flavor:
+        description: 'APK 包名'
+        type: choice
+        options:
+          - whitelist
+          - standard
+        default: whitelist
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build BydLX APK
+    runs-on: ubuntu-latest
+    env:
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies (会执行 scripts/patch-track-player.js)
+        run: npm ci --no-audit --no-fund
+
+      - name: Prepare signing keystore
+        working-directory: android
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_STORE_FILE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KEYSTORE_KEY_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 --decode > app/byd.keystore
+            STORE_PASS="$KS_PASS"; KEY_ALIAS="$KS_ALIAS"; KEY_PASS="$KS_KEY_PASS"
+          else
+            keytool -genkeypair -v -keystore app/byd.keystore -alias lxmusicbyd \
+              -keyalg RSA -keysize 2048 -validity 10950 \
+              -storepass lxmusicbyd -keypass lxmusicbyd \
+              -dname "CN=BydLX, O=Personal, C=CN"
+            STORE_PASS=lxmusicbyd; KEY_ALIAS=lxmusicbyd; KEY_PASS=lxmusicbyd
+          fi
+          printf 'storeFile=byd.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$STORE_PASS" "$KEY_ALIAS" "$KEY_PASS" > keystore.properties
+
+      - name: Build release APK (arm64-v8a)
+        working-directory: android
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            FLAVOR="${{ inputs.package_flavor }}"
+          else
+            FLAVOR=whitelist
+          fi
+          if [ "$FLAVOR" = "whitelist" ]; then
+            echo "包名: com.netease.cloudmusic.iot（车机默认音乐白名单）"
+            ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon \
+              -PtestAppId=com.netease.cloudmusic.iot
+          else
+            echo "包名: cn.toside.music.mobile（标准包名）"
+            ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+          fi
+
+      - name: Collect APK
+        id: collect
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          SRC=$(ls android/app/build/outputs/apk/release/*arm64-v8a*.apk | head -1)
+          mkdir -p out
+          cp "$SRC" "out/BydLX-v${VERSION}.apk"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          ls -lh out
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v5
+        with:
+          name: BydLX-v${{ steps.collect.outputs.version }}
+          path: out/*.apk
+          if-no-files-found: error
+
+      - name: Attach APK to Release (tag push)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          gh release view "$TAG" >/dev/null 2>&1 \
+            && gh release upload "$TAG" out/*.apk --clobber \
+            || gh release create "$TAG" out/*.apk --title "BydLX ${TAG}" --notes "洛雪音乐（BydLX）车机版 ${TAG}"
