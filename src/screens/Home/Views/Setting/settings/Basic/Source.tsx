@@ -53,7 +53,7 @@ const Item = ({ id, name, desc, statusLabel, change }: {
   )
 }
 
-export default memo(() => {
+export default memo(({ showTitle = true }: { showTitle?: boolean }) => {
   const t = useI18n()
   const list = useMemo(() => apiSourceList.map(s => ({
     // @ts-expect-error
@@ -95,8 +95,8 @@ export default memo(() => {
     modalRef.current?.show()
   }
 
-  return (
-    <SubTitle title={t('setting_basic_source')}>
+  const content = (
+    <>
       <View style={styles.list}>
         {
           list.map(({ id, name }) => <Item name={name} id={id} key={id} change={setApiSourceId} />)
@@ -109,8 +109,12 @@ export default memo(() => {
         <Button onPress={handleShow}>{t('setting_basic_source_user_api_btn')}</Button>
       </View>
       <UserApiEditModal ref={modalRef} />
-    </SubTitle>
+    </>
   )
+
+  return showTitle
+    ? <SubTitle title={t('setting_basic_source')}>{content}</SubTitle>
+    : content
 })
 
 const styles = createStyle({

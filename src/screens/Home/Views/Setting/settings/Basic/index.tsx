@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { View } from 'react-native'
 
 import Theme from '../Theme'
 import Section from '../../components/Section'
@@ -17,6 +18,7 @@ import IsAlwaysKeepStatusbarHeight from './IsAlwaysKeepStatusbarHeight'
 import IsShowBackBtn from './IsShowBackBtn'
 import IsShowExitBtn from './IsShowExitBtn'
 import DrawerLayoutPosition from './DrawerLayoutPosition'
+import { createStyle } from '@/utils/tools'
 import { useI18n } from '@/lang/i18n'
 
 export default memo(() => {
@@ -24,23 +26,37 @@ export default memo(() => {
 
 
   return (
-    <Section title={t('setting_basic')}>
-      <IsStartupAutoPlay />
-      <IsStartupPushPlayDetailScreen />
-      <IsShowBackBtn />
-      <IsShowExitBtn />
-      <IsAutoHidePlayBar />
-      <IsHomePageScroll />
-      <IsAllowProgressBarSeek />
-      <IsUseSystemFileSelector />
-      <IsAlwaysKeepStatusbarHeight />
-      <Theme />
-      <DrawerLayoutPosition />
-      <Language />
-      <FontSize />
-      <ShareType />
-      <Source />
-      <SourceName />
-    </Section>
+    <>
+      <Section title={t('setting_basic_source')}>
+        <View style={styles.sourceBlock}>
+          <Source showTitle={false} />
+        </View>
+      </Section>
+      <Section title={t('setting_basic')}>
+        <IsStartupAutoPlay />
+        <IsStartupPushPlayDetailScreen />
+        <IsShowBackBtn />
+        <IsShowExitBtn />
+        <IsAutoHidePlayBar />
+        <IsHomePageScroll />
+        <IsAllowProgressBarSeek />
+        <IsUseSystemFileSelector />
+        <IsAlwaysKeepStatusbarHeight />
+        <Theme />
+        <DrawerLayoutPosition />
+        <Language />
+        <FontSize />
+        <ShareType />
+        <SourceName />
+      </Section>
+    </>
   )
+})
+
+const styles = createStyle({
+  sourceBlock: {
+    marginTop: 5,
+    marginBottom: 15,
+    paddingLeft: 15,
+  },
 })
