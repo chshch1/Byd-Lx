@@ -21,7 +21,6 @@ jobs:
   build-apk:
     name: Build BydLX APK
     runs-on: ubuntu-latest
-    env:
     steps:
       - uses: actions/checkout@v5
 
