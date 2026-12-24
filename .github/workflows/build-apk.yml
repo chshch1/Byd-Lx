@@ -76,6 +76,17 @@ jobs:
           printf 'storeFile=byd.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$STORE_PASS" "$KEY_ALIAS" "$KEY_PASS" > keystore.properties
 
+      - name: Cache Gradle (caches + wrapper + 构建目录)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            android/.gradle
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
       - name: Build release APK (arm64-v8a)
         working-directory: android
         run: |
@@ -87,10 +98,12 @@ jobs:
           if [ "$FLAVOR" = "whitelist" ]; then
             echo "包名: com.netease.cloudmusic.iot（车机默认音乐白名单）"
             ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon \
+              -Dorg.gradle.internal.repository.max.retries=5 -Dorg.gradle.internal.repository.initial.backoff=2000 \
               -PtestAppId=com.netease.cloudmusic.iot
           else
             echo "包名: cn.toside.music.mobile（标准包名）"
-            ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+            ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon \
+              -Dorg.gradle.internal.repository.max.retries=5 -Dorg.gradle.internal.repository.initial.backoff=2000
           fi
 
       - name: Collect APK
