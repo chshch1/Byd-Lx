@@ -13,7 +13,10 @@ import {
   handleGetOnlineMusicUrl,
   handleGetOnlinePicUrl,
   getCachedLyricInfo,
+  existTimeExp,
 } from './utils'
+import musicSdk from '@/utils/musicSdk'
+import { toOldMusicInfo } from '@/utils'
 
 /* export const setMusicUrl = ({ musicInfo, type, url }: {
   musicInfo: LX.Music.MusicInfo
@@ -81,12 +84,43 @@ export const getPicUrl = async({ musicInfo, listId, isRefresh, allowToggleSource
     return url
   })
 }
+// 没有内置播放能力的曲目（如汽水）播放时必然换源，换源结果记在 meta.toggleMusicInfo。
+// 歌词要「优先用播放源自己的版本」，就得等换源落定，否则两个请求并发会先拿到原音源的歌词。
+const waitToggleSource = async(musicInfo: LX.Music.MusicInfoOnline, timeout = 1500) => {
+  if (musicInfo.meta.toggleMusicInfo) return
+  const qualitys = musicInfo.meta._qualitys as unknown as Record<string, unknown> | undefined
+  if (qualitys && Object.keys(qualitys).length) return
+  const step = 100
+  for (let waited = 0; waited < timeout; waited += step) {
+    await new Promise(resolve => setTimeout(resolve, step))
+    if (musicInfo.meta.toggleMusicInfo) return
+  }
+}
+
 export const getLyricInfo = async({ musicInfo, isRefresh, allowToggleSource = true, onToggleSource = () => {} }: {
   musicInfo: LX.Music.MusicInfoOnline
   isRefresh: boolean
   allowToggleSource?: boolean
   onToggleSource?: (musicInfo?: LX.Music.MusicInfoOnline) => void
 }): Promise<LX.Player.LyricInfo> => {
+  await waitToggleSource(musicInfo)
+  // 换源播放：优先用实际播放源自己的歌词，取不到再回落到原音源（汽水的逐字歌词）
+  const toggleMusicInfo = musicInfo.meta.toggleMusicInfo
+  if (toggleMusicInfo && toggleMusicInfo.source != musicInfo.source) {
+    try {
+      if (!isRefresh) {
+        const cachedLyric = await getCachedLyricInfo(toggleMusicInfo)
+        if (cachedLyric) return buildLyricInfo(cachedLyric)
+      }
+      const req = musicSdk[toggleMusicInfo.source].getLyric(toOldMusicInfo(toggleMusicInfo)) as { promise: Promise<LX.Music.LyricInfo> }
+      const lyricInfo = await req.promise
+      if (lyricInfo && existTimeExp.test(lyricInfo.lyric)) {
+        if (!isRefresh) void saveLyric(toggleMusicInfo, lyricInfo)
+        return buildLyricInfo(lyricInfo)
+      }
+    } catch {}
+  }
+
   if (!isRefresh) {
     const lyricInfo = await getCachedLyricInfo(musicInfo)
     if (lyricInfo) return buildLyricInfo(lyricInfo)

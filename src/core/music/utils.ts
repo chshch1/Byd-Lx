@@ -321,6 +321,13 @@ export const handleGetOnlineMusicUrl = async({ musicInfo, quality, onToggleSourc
           quality,
           isRefresh,
           retryedSource: [musicInfo.source],
+        }).then(result => {
+          // 自动换源成功后记住实际播放源的曲目：
+          // 一是下次取链不必再搜一遍，二是歌词可以优先用播放源自己的版本
+          if (result.musicInfo && result.musicInfo.source != musicInfo.source) {
+            musicInfo.meta.toggleMusicInfo = result.musicInfo
+          }
+          return result
         })
       }
       throw err
