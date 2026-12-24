@@ -3,6 +3,7 @@ import kg from './kg'
 import tx from './tx'
 import wy from './wy'
 import mg from './mg'
+import qishui from './qishui'
 // import bd from './bd'
 import xm from './xm'
 import { supportQuality } from './api-source'
@@ -31,6 +32,10 @@ const sources = {
       name: '咪咕音乐',
       id: 'mg',
     },
+    {
+      name: '汽水音乐',
+      id: 'qishui',
+    },
     // {
     //   name: '百度音乐',
     //   id: 'bd',
@@ -41,6 +46,7 @@ const sources = {
   tx,
   wy,
   mg,
+  qishui,
   // bd,
   xm,
 }
@@ -63,7 +69,8 @@ export const searchMusic = async({ name, singer, source: s, limit = 25 }) => {
   const trimStr = str => typeof str == 'string' ? str.trim() : str
   const musicName = trimStr(name)
   const tasks = []
-  const excludeSource = ['xm']
+  // 汽水音乐没有原生播放位，不能作为换源目标，否则会换到一个同样放不了的源
+  const excludeSource = ['xm', 'qishui']
   for (const source of sources.sources) {
     if (!sources[source.id].musicSearch || source.id == s || excludeSource.includes(source.id)) continue
     tasks.push(sources[source.id].musicSearch.search(`${musicName} ${singer || ''}`.trim(), 1, limit).catch(_ => null))
