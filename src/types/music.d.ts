@@ -23,6 +23,8 @@ declare namespace LX {
       albumName: string // 歌曲专辑名称
       picUrl?: string | null // 歌曲图片链接
       toggleMusicInfo?: MusicInfoOnline | null
+      // 自动换源实际播放到的曲目（只用于「歌词优先用播放源」，不参与取链 id 判定）
+      toggleSourceMusicInfo?: MusicInfoOnline | null
     }
 
     interface MusicInfoMeta_online extends MusicInfoMetaBase {

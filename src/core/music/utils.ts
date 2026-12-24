@@ -322,10 +322,11 @@ export const handleGetOnlineMusicUrl = async({ musicInfo, quality, onToggleSourc
           isRefresh,
           retryedSource: [musicInfo.source],
         }).then(result => {
-          // 自动换源成功后记住实际播放源的曲目：
-          // 一是下次取链不必再搜一遍，二是歌词可以优先用播放源自己的版本
+          // 换源成功后记住实际播放源的曲目，供歌词「优先用播放源自己的版本」。
+          // 注意不能写 meta.toggleMusicInfo：那个字段参与 createGettingUrlId，
+          // 取链过程中写它会让自己这次取链被判定为「已切歌」而丢弃 url（表现为切歌后卡在「尝试切换到其他来源」）。
           if (result.musicInfo && result.musicInfo.source != musicInfo.source) {
-            musicInfo.meta.toggleMusicInfo = result.musicInfo
+            musicInfo.meta.toggleSourceMusicInfo = result.musicInfo
           }
           return result
         })
