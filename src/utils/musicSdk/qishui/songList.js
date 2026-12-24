@@ -1,6 +1,6 @@
-import { lunaPost, platformPost, normalizeTrack, normalizePlaylist, normalizeBlockPlaylist } from './util'
+import { lunaPost, getDiscover, platformPost, normalizeTrack, normalizePlaylist, normalizeBlockPlaylist } from './util'
 
-const limitList = 30
+const limitList = 20
 const limitSong = 30
 
 const sortList = [
@@ -35,6 +35,33 @@ const searchId = () => {
 // 歌单详情是游标分页：cursor / session_id 都由上一页响应带出来
 const detailCursorState = new Map()
 
+// 发现页混排块里的歌单
+const pickMixPlaylists = (data, push) => {
+  const blocks = Array.isArray(data && data.inner_block) ? data.inner_block : []
+  for (const block of blocks) {
+    const resources = Array.isArray(block && block.resources) ? block.resources : []
+    for (const item of resources) {
+      const entity = (item && item.entity) || {}
+      push(normalizeBlockPlaylist(entity.playlist || (entity.playlist_wrapper && entity.playlist_wrapper.playlist)))
+    }
+  }
+}
+
+// 发现页的「猜你喜欢歌单」块（discover_feed_playlist）
+const pickFeedPlaylists = (data, push) => {
+  const blocks = Array.isArray(data && data.blocks) ? data.blocks : []
+  for (const block of blocks) {
+    if (!block || block.type !== 'discover_feed_playlist') continue
+    const items = Array.isArray(block.inner_block) ? block.inner_block : []
+    for (const item of items) {
+      const resources = Array.isArray(item && item.resources) ? item.resources : []
+      for (const res of resources) {
+        push(normalizeBlockPlaylist((res && res.entity && res.entity.playlist) || null))
+      }
+    }
+  }
+}
+
 export default {
   limit_list: limitList,
   limit_song: limitSong,
@@ -50,23 +77,27 @@ export default {
     }
   },
 
-  // 获取推荐歌单（发现页混排），接口只给第一页
+  /**
+   * 获取推荐歌单
+   * 混排接口 /luna/discover/mix 一次只回 8~12 张，发现页的 discover_feed_playlist 还有 10 张，
+   * 两边都是真实推荐数据，合并去重后凑成一页（接口没有可用的 next_cursor，只出第一页）
+   */
   async getList(sortId, tagId, page = 1) {
     if (page > 1) return { list: [], total: 0, page, limit: limitList, source: 'qishui' }
-    const data = await lunaPost('/luna/discover/mix', { count: limitList })
-    const blocks = Array.isArray(data && data.inner_block) ? data.inner_block : []
+    const [mix, discover] = await Promise.all([
+      lunaPost('/luna/discover/mix', { count: 30 }).catch(() => null),
+      getDiscover().catch(() => null),
+    ])
     const list = []
     const seen = new Set()
-    for (const block of blocks) {
-      const resources = Array.isArray(block && block.resources) ? block.resources : []
-      for (const item of resources) {
-        const entity = (item && item.entity) || {}
-        const playlist = normalizeBlockPlaylist(entity.playlist || (entity.playlist_wrapper && entity.playlist_wrapper.playlist))
-        if (!playlist || seen.has(playlist.id)) continue
-        seen.add(playlist.id)
-        list.push(playlist)
-      }
+    const push = (playlist) => {
+      if (!playlist || seen.has(playlist.id)) return
+      seen.add(playlist.id)
+      list.push(playlist)
     }
+    pickMixPlaylists(mix, push)
+    pickFeedPlaylists(discover, push)
+    if (!list.length) throw new Error('汽水推荐歌单为空')
     return {
       list,
       total: list.length,

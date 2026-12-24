@@ -61,7 +61,8 @@ const sdkQuery = (extras = '') => {
   return extras ? `${base}${extras}` : base
 }
 
-const request = (url, options) => httpFetch(url, { timeout: 20000, ...options }).promise.then(({ statusCode, body }) => {
+// 发现页一次约 1.6MB，车机弱网下给足 30 秒
+const request = (url, options) => httpFetch(url, { timeout: 30000, ...options }).promise.then(({ statusCode, body }) => {
   if (statusCode < 200 || statusCode >= 300) throw new Error(`汽水接口请求失败（HTTP ${statusCode}）`)
   if (!body) throw new Error('汽水接口返回空数据')
   if (typeof body === 'string') {
@@ -83,7 +84,7 @@ export const lunaPost = (path, payload = {}) => {
       'Accept': 'application/json',
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(payload),
+    body: payload,
   })
 }
 
@@ -113,7 +114,7 @@ export const platformPost = async(path, payload = {}) => {
       'Content-Type': 'application/json',
       'access-token': token,
     },
-    body: JSON.stringify({ ...payload, common_params: {} }),
+    body: { ...payload, common_params: {} },
   })
   const readCode = (data) => Number((data && (data.err_no ?? (data.data && data.data.error_code))) || 0)
 
@@ -127,6 +128,31 @@ export const platformPost = async(path, payload = {}) => {
     if (!readCode(data)) return (data && data.data) || {}
   }
   throw new Error((data && data.err_msg) || `汽水接口错误（${readCode(data) || code}）`)
+}
+
+/**
+ * 发现页响应（约 1.6MB）：三张榜与发现页歌单块都在里面
+ * 榜单页与歌单页共用一次请求，缓存 60 秒，避免为三张榜连拉三次
+ */
+const discoverCache = {
+  at: 0,
+  data: null,
+  pending: null,
+}
+
+export const getDiscover = () => {
+  if (discoverCache.data && Date.now() - discoverCache.at < 60000) return Promise.resolve(discoverCache.data)
+  if (discoverCache.pending) return discoverCache.pending
+  discoverCache.pending = lunaPost('/luna/discover', { first_request: true }).then((data) => {
+    discoverCache.data = data
+    discoverCache.at = Date.now()
+    discoverCache.pending = null
+    return data
+  }).catch((err) => {
+    discoverCache.pending = null
+    throw err
+  })
+  return discoverCache.pending
 }
 
 /**

@@ -1,4 +1,4 @@
-import { lunaPost, normalizeTrack } from './util'
+import { getDiscover, normalizeTrack } from './util'
 
 // 汽水的三张榜整块塞在发现页响应里（discover_top_song_list），各 50 首，每周更新
 // bangid 用我们自己的短标识，取歌时按标题对到具体那块，不写死服务端下发的 inner_block_id
@@ -15,20 +15,6 @@ const boardKeyword = {
 }
 
 const pageLimit = 50
-// 三张榜共用一份发现页响应（约 1.6MB），缓存 60 秒供三栏共用，也不至于让榜单太旧
-const discoverCache = {
-  at: 0,
-  data: null,
-}
-
-const getDiscover = () => {
-  if (discoverCache.data && Date.now() - discoverCache.at < 60000) return Promise.resolve(discoverCache.data)
-  return lunaPost('/luna/discover', { first_request: true }).then((data) => {
-    discoverCache.data = data
-    discoverCache.at = Date.now()
-    return data
-  })
-}
 
 const getChartBlocks = (data) => {
   const blocks = Array.isArray(data && data.blocks) ? data.blocks : []
@@ -65,6 +51,7 @@ export default {
       ? chart.resources
       : (Array.isArray(chart.inner_block) ? chart.inner_block : [])
     const list = resources.map(normalizeTrack).filter(Boolean)
+    if (!list.length) throw new Error('汽水榜单暂无歌曲')
 
     return {
       total: list.length,
