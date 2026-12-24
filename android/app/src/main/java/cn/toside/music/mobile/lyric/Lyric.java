@@ -28,6 +28,9 @@ public class Lyric extends LyricPlayer {
   List lines = new ArrayList();
   boolean isShowTranslation;
   boolean isShowRoma;
+  // 桌面歌词的多行设置，需要在 JS 侧设置/打开歌词窗口时同步过来
+  int maxLineNum = 3;
+  boolean isSingleLine = true;
   boolean isShowLyricView = false;
   boolean isSendLyricTextEvent = false;
   boolean isScreenOff = false;
@@ -144,7 +147,30 @@ public class Lyric extends LyricPlayer {
     if (lineNum >= 0 && lineNum < lines.size()) {
       HashMap line = (HashMap) lines.get(lineNum);
       if (line != null) {
-        setCurrentLyric((String) line.get("text"), (ArrayList<String>) line.get("extendedLyrics"));
+        ArrayList<String> extendedLyrics = new ArrayList<>(2);
+        Object rawExtended = line.get("extendedLyrics");
+        if (rawExtended instanceof ArrayList) {
+          for (Object item : (ArrayList) rawExtended) {
+            if (item instanceof String) extendedLyrics.add((String) item);
+          }
+        }
+        // 多行歌词：上游只把翻译/音译放进 extendedLyrics，行数设成 3 也只有一行。
+        // 这里用后面的歌词行填满剩余行（当前行 + 后续行），翻译/音译排在最后。
+        if (!isSingleLine && maxLineNum > 1) {
+          ArrayList<String> contextLines = new ArrayList<>(maxLineNum - 1);
+          for (int i = lineNum + 1; i < lines.size() && contextLines.size() < maxLineNum - 1; i++) {
+            HashMap nextLine = (HashMap) lines.get(i);
+            if (nextLine == null) continue;
+            Object nextText = nextLine.get("text");
+            if (!(nextText instanceof String) || ((String) nextText).isEmpty()) continue;
+            contextLines.add((String) nextText);
+          }
+          if (!contextLines.isEmpty()) {
+            contextLines.addAll(extendedLyrics);
+            extendedLyrics = contextLines;
+          }
+        }
+        setCurrentLyric((String) line.get("text"), extendedLyrics);
         return;
       }
     }
@@ -167,6 +193,8 @@ public class Lyric extends LyricPlayer {
     if (lyricEvent == null) lyricEvent = new LyricEvent(reactAppContext);
     isShowLyricView = true;
     if (lyricView == null) lyricView = new LyricView(reactAppContext, lyricEvent);
+    isSingleLine = options.getBoolean("isSingleLine", isSingleLine);
+    maxLineNum = (int) options.getDouble("maxLineNum", maxLineNum);
     try {
       lyricView.showLyricView(options);
     } catch (Exception e) {
@@ -236,8 +264,13 @@ public class Lyric extends LyricPlayer {
   }
 
   public void setMaxLineNum(int maxLineNum) {
+    this.maxLineNum = maxLineNum;
     if (lyricView == null) return;
-    lyricView.setMaxLineNum(maxLineNum);
+    lyricView.runOnUiThread(() -> {
+      lyricView.setMaxLineNum(maxLineNum);
+      // 改完行数立刻重算当前这句要显示几行，不用等下一句
+      handleGetCurrentLyric(lastLine);
+    });
   }
 
   public void setWidth(int width) {
@@ -246,8 +279,12 @@ public class Lyric extends LyricPlayer {
   }
 
   public void setSingleLine(boolean singleLine) {
+    this.isSingleLine = singleLine;
     if (lyricView == null) return;
-    lyricView.setSingleLine(singleLine);
+    lyricView.runOnUiThread(() -> {
+      lyricView.setSingleLine(singleLine);
+      handleGetCurrentLyric(lastLine);
+    });
   }
 
   public void setShowToggleAnima(boolean showToggleAnima) {
