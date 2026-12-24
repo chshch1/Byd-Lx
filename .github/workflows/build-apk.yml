@@ -36,8 +36,21 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # GitHub 的 ubuntu 镜像自带 Android SDK，setup-android@v3 会因为
+      # 新版 cmdline-tools 里已经没有 tools 包而直接报 "Failed to find package 'tools'" 退出
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          CMDLINE="$(ls -d "$SDK"/cmdline-tools/*/bin 2>/dev/null | head -1)"
+          echo "cmdline-tools: $CMDLINE"
+          echo "$CMDLINE" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          yes | "$CMDLINE/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$CMDLINE/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;35.0.0" "cmake;3.22.1" > /dev/null 2>&1 || true
+          echo "--- 已安装组件 ---"
+          "$CMDLINE/sdkmanager" --list_installed | grep -Ei "ndk|build-tools|platforms|cmake" | head -30
 
       - name: Install dependencies (会执行 scripts/patch-track-player.js)
         run: npm ci --no-audit --no-fund
