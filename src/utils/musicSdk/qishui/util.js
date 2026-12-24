@@ -172,6 +172,61 @@ export const coverUrl = (cover, size = 500) => {
   return urls[0] || ''
 }
 
+/** 单曲详情：车机 Luna 开放平台的 /media/mget/，返回的 track_entity.display_info 里带逐字歌词 */
+export const fetchTrackDetail = async(trackId) => {
+  const id = String(trackId || '').trim()
+  if (!/^\d+$/.test(id)) throw new Error('无效的汽水曲目 ID')
+  const data = await platformPost('/media/mget/', {
+    media_list: [{ id, type: 'track' }],
+    card_context: {},
+  })
+  const list = Array.isArray(data && data.media_list) ? data.media_list : []
+  const item = list.find(media => String((media && media.media_id) || (media && media.track_entity && media.track_entity.base_info && media.track_entity.base_info.id)) === id) || list[0]
+  return (item && item.track_entity) || null
+}
+
+const formatLrcTime = (ms) => {
+  const total = Math.max(0, Math.round(Number(ms) || 0))
+  const m = Math.floor(total / 60000)
+  const s = Math.floor((total % 60000) / 1000)
+  const rest = total % 1000
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(rest).padStart(3, '0')}`
+}
+
+/**
+ * 汽水的歌词是逐字格式：每行 `[起始ms,时长ms]<字偏移,字时长,0>字...`
+ * 洛雪的 lxlyric 正好是同一套，只是行头要换成 [mm:ss.mmm]、字标记去掉第三段：
+ * - lxlyric: `[00:01.630]<0,150>劳<150,120>资...`（逐字，用于歌词页卡拉OK效果）
+ * - lyric:   去掉所有 <...> 的整行文本（标准 LRC，给不认逐字的地方用）
+ */
+export const parseQishuiLyric = (content) => {
+  const rows = []
+  for (const line of String(content || '').replace(/\r/g, '').split('\n')) {
+    const matched = /^\[(\d+),(\d+)\]([\s\S]*)$/.exec(line.trim())
+    if (!matched) continue
+    const text = matched[3]
+    if (!text.trim()) continue
+    rows.push(`[${formatLrcTime(matched[1])}]${text}`)
+  }
+  if (!rows.length) return null
+  const lxlyric = rows.join('\n').replace(/<(\d+,\d+),\d+>/g, '<$1>')
+  return {
+    lyric: lxlyric.replace(/<\d+,\d+>/g, ''),
+    tlyric: '',
+    rlyric: '',
+    lxlyric,
+  }
+}
+
+/** 从 track_entity 里取歌词文本（歌词直接嵌在 display_info.lyric_info.lyric_entity.content 里） */
+export const pickLyricContent = (trackEntity) => {
+  const display = (trackEntity && trackEntity.display_info) || {}
+  const lyricInfo = display.lyric_info || {}
+  const entity = lyricInfo.lyric_entity || display.lyric_entity || {}
+  const content = entity.content || display.lyric || ''
+  return typeof content === 'string' ? content : ''
+}
+
 /** 榜单里的曲目在 entity.ranked_track.track，歌单详情在 entity.track_wrapper.track，搜索结果在 entity.track */
 export const pickTrack = (raw) => {
   if (!raw) return null
