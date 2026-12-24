@@ -55,6 +55,15 @@ export const migrateSetting = (setting: any): Partial<LX.AppSetting> => {
   if (setting.version == '2.0') setting.version = '2.1'
   if (setting.version == '2.1') {
     if (setting['player.isEnableAudioOffload']) setting['player.isEnableAudioOffload'] = false
+    setting.version = '2.2'
+  }
+  // 2.2 -> 2.3：按车机截图统一界面与桌面歌词默认值，已安装用户升级后一次性生效
+  if (setting.version == '2.2') {
+    setting['common.showExitBtn'] = false
+    setting['common.useSystemFileSelector'] = true
+    setting['desktopLyric.style.fontSize'] = 360
+    setting['desktopLyric.maxLineNum'] = 1
+    setting.version = '2.3'
   }
   return setting
 }
