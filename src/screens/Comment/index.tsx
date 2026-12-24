@@ -15,6 +15,7 @@ import PageContent from '@/components/PageContent'
 import playerState from '@/store/player/state'
 import { scaleSizeH } from '@/utils/pixelRatio'
 import { BorderWidths } from '@/theme'
+import music from '@/utils/musicSdk'
 
 type ActiveId = 'hot' | 'new'
 
@@ -165,7 +166,7 @@ export default memo(({ componentId }: {
           : <>
             <Header musicInfo={musicInfo} />
             {
-              musicInfo.source == 'local'
+              musicInfo.source == 'local' || !music[musicInfo.source]?.comment
                 ? (
                 <View style={{ ...styles.container, alignItems: 'center', justifyContent: 'center' }}>
                   <Text>{t('comment_not support')}</Text>
