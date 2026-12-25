@@ -355,6 +355,27 @@ declare global {
        * 是否启用同步
        */
       'sync.enable': boolean
+
+      /**
+       * 是否启用 WebDAV 同步
+       */
+      'sync.webdav.enable': boolean
+      /**
+       * WebDAV 服务地址，如 https://dav.jianguoyun.com/dav/
+       */
+      'sync.webdav.url': string
+      /**
+       * WebDAV 用户名
+       */
+      'sync.webdav.user': string
+      /**
+       * WebDAV 密码（坚果云请填应用密码）
+       */
+      'sync.webdav.password': string
+      /**
+       * WebDAV 远程目录，相对服务地址
+       */
+      'sync.webdav.dir': string
     }
   }
 }

@@ -73,6 +73,12 @@ const defaultSetting: LX.AppSetting = {
 
   'sync.enable': false,
 
+  'sync.webdav.enable': false,
+  'sync.webdav.url': '',
+  'sync.webdav.user': '',
+  'sync.webdav.password': '',
+  'sync.webdav.dir': 'lx-music',
+
   // 'theme.id': 'blue_plus',
   'theme.id': 'ming',
   'theme.lightId': 'ming',

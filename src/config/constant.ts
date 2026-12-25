@@ -55,6 +55,9 @@ export const storageDataPrefix = {
   syncHost: '@sync_host',
   syncHostHistory: '@sync_host_history',
 
+  webdavSyncState: '@webdav_sync_state',
+  webdavRemoteBackup: '@webdav_remote_backup',
+
   openStoragePath: '@open_storage_path',
   selectedManagedFolder: '@selected_managed_folder',
   notificationTipEnable: '@notification_tip_enable',

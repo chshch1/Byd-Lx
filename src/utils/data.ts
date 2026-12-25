@@ -24,6 +24,8 @@ const listPrevSelectIdKey = storageDataPrefix.listPrevSelectId
 const syncAuthKeyPrefix = storageDataPrefix.syncAuthKey
 const syncHostPrefix = storageDataPrefix.syncHost
 const syncHostHistoryPrefix = storageDataPrefix.syncHostHistory
+const webdavSyncStateKey = storageDataPrefix.webdavSyncState
+const webdavRemoteBackupKey = storageDataPrefix.webdavRemoteBackup
 const listPrefix = storageDataPrefix.list
 const dislikeListPrefix = storageDataPrefix.dislikeList
 const userApiPrefix = storageDataPrefix.userApi
@@ -501,6 +503,35 @@ export const removeSyncHostHistory = async(index: number) => {
   syncHostHistory.splice(index, 1)
   await saveData(syncHostHistoryPrefix, syncHostHistory)
 }
+
+export interface WebdavSyncState {
+  md5: string
+  updatedAt: number
+  syncedAt: number
+}
+let webdavSyncState: WebdavSyncState | null | undefined
+export const getWebdavSyncState = async(): Promise<WebdavSyncState | null> => {
+  if (webdavSyncState === undefined) {
+    // eslint-disable-next-line require-atomic-updates
+    webdavSyncState = await getData<WebdavSyncState>(webdavSyncStateKey) ?? null
+  }
+  return webdavSyncState
+}
+export const setWebdavSyncState = async(state: WebdavSyncState | null) => {
+  webdavSyncState = state
+  await saveData(webdavSyncStateKey, state)
+}
+
+export interface WebdavBackup {
+  savedAt: number
+  updatedAt: number
+  md5: string
+  text: string
+  localText?: string
+  localMd5?: string
+}
+export const getWebdavRemoteBackup = async() => getData<WebdavBackup>(webdavRemoteBackupKey)
+export const setWebdavRemoteBackup = async(backup: WebdavBackup) => saveData(webdavRemoteBackupKey, backup)
 
 let userApis: LX.UserApi.UserApiInfo[] = []
 export const getUserApiList = async(): Promise<LX.UserApi.UserApiInfo[]> => {
