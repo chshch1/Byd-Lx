@@ -38,11 +38,7 @@ export default memo(() => {
   }, [])
 
   const handleSetEnable = useCallback((enable: boolean) => {
-    // WebDAV 与自建同步服务互斥，避免两个同步同时改写列表
-    updateSetting({
-      'sync.webdav.enable': enable,
-      ...(enable ? { 'sync.enable': false } : {}),
-    })
+    updateSetting({ 'sync.webdav.enable': enable })
     if (enable) {
       void (async() => {
         try {
@@ -119,10 +115,10 @@ export default memo(() => {
     <View style={styles.container}>
       <CheckBoxItem
         check={isEnable}
-        label="使用 WebDAV 同步"
+        label="启用同步"
         onChange={handleSetEnable} />
       <Text style={styles.tip} size={12} color={theme['c-500']}>
-        把列表与「不喜欢」数据存成一个 JSON 文件放在 WebDAV 上，多台设备通过它同步。与上面的自建同步服务二选一。
+        把列表与「不喜欢」数据存成一个 JSON 文件放在 WebDAV 上，多台设备通过它同步；冲突时会询问合并方向。
       </Text>
       <View style={styles.inputs}>
         <InputItem

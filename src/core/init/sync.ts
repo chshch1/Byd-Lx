@@ -1,11 +1,11 @@
-import { connectServer } from '@/plugins/sync'
 import { syncWebdav } from '@/plugins/sync/webdav'
 import { updateSetting } from '@/core/common'
-import { getSyncHost } from '@/plugins/sync/data'
 import log from '@/plugins/sync/log'
 
 
-const initWebdav = (setting: LX.AppSetting) => {
+export default async(setting: LX.AppSetting) => {
+  // 自建同步服务已移除，只剩 WebDAV 同步
+  if (setting['sync.enable']) updateSetting({ 'sync.enable': false })
   if (!setting['sync.webdav.enable']) return
   if (!(setting['sync.webdav.url'] || '').trim()) {
     updateSetting({ 'sync.webdav.enable': false })
@@ -17,17 +17,4 @@ const initWebdav = (setting: LX.AppSetting) => {
       log.error(`[webdav] startup sync failed: ${err.message}`)
     })
   }, 5000)
-}
-
-export default async(setting: LX.AppSetting) => {
-  initWebdav(setting)
-  if (!setting['sync.enable']) return
-
-  const host = await getSyncHost()
-  // console.log(host)
-  if (!host) {
-    updateSetting({ 'sync.enable': false })
-    return
-  }
-  void connectServer(host)
 }
