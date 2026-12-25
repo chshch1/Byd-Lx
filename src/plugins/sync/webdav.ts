@@ -340,6 +340,40 @@ export const syncWebdav = async(): Promise<WebdavSyncResult> => {
   }
 }
 
+// 导出：本机数据直接覆盖 WebDAV
+export const exportToWebdav = async(): Promise<string> => {
+  const cfg = getWebdavConfig()
+  await ensureDirs(cfg)
+  const local = await collectLocalData()
+  const localMd5 = getMd5(local)
+  const remote = await pullRemote(cfg)
+  await saveBackup(local, remote)
+  if (remote) {
+    const remoteMd5 = remote.payload.md5 || getMd5(remote.payload.data)
+    if (remoteMd5 == localMd5) {
+      await setWebdavSyncState({ md5: remoteMd5, updatedAt: remote.payload.updatedAt || Date.now(), syncedAt: Date.now() })
+      return '两边数据本来就一致，无需导出'
+    }
+  }
+  await pushRemote(cfg, local)
+  log.info('[webdav] export local -> remote')
+  return '已导出到 WebDAV'
+}
+
+// 导入：用 WebDAV 数据直接覆盖本机
+export const importFromWebdav = async(): Promise<string> => {
+  const cfg = getWebdavConfig()
+  const remote = await pullRemote(cfg)
+  if (!remote) throw new Error('WebDAV 上还没有数据文件，无法导入')
+  const local = await collectLocalData()
+  await saveBackup(local, remote)
+  await applyRemoteData(remote.payload.data)
+  const remoteMd5 = remote.payload.md5 || getMd5(remote.payload.data)
+  await setWebdavSyncState({ md5: remoteMd5, updatedAt: remote.payload.updatedAt || Date.now(), syncedAt: Date.now() })
+  log.info('[webdav] import remote -> local')
+  return '已从 WebDAV 导入'
+}
+
 // 测试连接：确认地址、账号、目录是否可用
 export const testWebdav = async(): Promise<string> => {
   const cfg = getWebdavConfig()

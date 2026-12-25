@@ -6,12 +6,13 @@ import CheckBoxItem from '../../components/CheckBoxItem'
 import InputItem from '../../components/InputItem'
 import Button from '../../components/Button'
 import Text from '@/components/common/Text'
+import ConfirmAlert, { type ConfirmAlertType } from '@/components/common/ConfirmAlert'
 import { useTheme } from '@/store/theme/hook'
 import { useSettingValue } from '@/store/setting/hook'
 import { updateSetting } from '@/core/common'
 import { getWebdavSyncState } from '@/utils/data'
 import { createStyle, toast } from '@/utils/tools'
-import { restoreWebdavBackup, syncWebdav, testWebdav } from '@/plugins/sync/webdav'
+import { exportToWebdav, importFromWebdav, syncWebdav, testWebdav } from '@/plugins/sync/webdav'
 
 const formatTime = (timestamp: number) => {
   if (!timestamp) return ''
@@ -19,6 +20,8 @@ const formatTime = (timestamp: number) => {
   const pad = (num: number) => `${num}`.padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
+
+type ConfirmType = 'export' | 'import'
 
 export default memo(() => {
   const theme = useTheme()
@@ -29,74 +32,57 @@ export default memo(() => {
   const dir = useSettingValue('sync.webdav.dir')
   const [lastSyncTime, setLastSyncTime] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [confirmType, setConfirmType] = useState<ConfirmType>('export')
   const busyRef = useRef(false)
+  const confirmRef = useRef<ConfirmAlertType>(null)
+
+  const refreshLastSyncTime = useCallback(async() => {
+    const state = await getWebdavSyncState()
+    setLastSyncTime(state?.syncedAt ?? 0)
+  }, [])
 
   useEffect(() => {
-    void getWebdavSyncState().then(state => {
-      setLastSyncTime(state?.syncedAt ?? 0)
-    })
-  }, [])
+    void refreshLastSyncTime()
+  }, [refreshLastSyncTime])
+
+  const runAction = useCallback(async(action: () => Promise<string>, longTip = false) => {
+    if (busyRef.current) return
+    busyRef.current = true
+    setBusy(true)
+    try {
+      toast(await action(), longTip ? 'long' : 'short')
+      await refreshLastSyncTime()
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), 'long')
+    } finally {
+      busyRef.current = false
+      setBusy(false)
+    }
+  }, [refreshLastSyncTime])
 
   const handleSetEnable = useCallback((enable: boolean) => {
     updateSetting({ 'sync.webdav.enable': enable })
-    if (enable) {
-      void (async() => {
-        try {
-          const result = await syncWebdav()
-          if (result.action != 'none') toast(result.message)
-          const state = await getWebdavSyncState()
-          setLastSyncTime(state?.syncedAt ?? 0)
-        } catch (err) {
-          toast(err instanceof Error ? err.message : String(err))
-        }
-      })()
-    }
+    if (enable) void runAction(async() => (await syncWebdav()).message)
+  }, [runAction])
+
+  const handleTest = useCallback(() => {
+    void runAction(testWebdav, true)
+  }, [runAction])
+
+  const handleExport = useCallback(() => {
+    setConfirmType('export')
+    confirmRef.current?.setVisible(true)
   }, [])
 
-  const handleRunSync = useCallback(async() => {
-    if (busyRef.current) return
-    busyRef.current = true
-    setBusy(true)
-    try {
-      const result = await syncWebdav()
-      toast(result.message)
-      const state = await getWebdavSyncState()
-      setLastSyncTime(state?.syncedAt ?? 0)
-    } catch (err) {
-      toast(err instanceof Error ? err.message : String(err), 'long')
-    } finally {
-      busyRef.current = false
-      setBusy(false)
-    }
+  const handleImport = useCallback(() => {
+    setConfirmType('import')
+    confirmRef.current?.setVisible(true)
   }, [])
 
-  const handleTest = useCallback(async() => {
-    if (busyRef.current) return
-    busyRef.current = true
-    setBusy(true)
-    try {
-      toast(await testWebdav())
-    } catch (err) {
-      toast(err instanceof Error ? err.message : String(err), 'long')
-    } finally {
-      busyRef.current = false
-      setBusy(false)
-    }
-  }, [])
-
-  const handleRestore = useCallback(async(kind: 'local' | 'remote') => {
-    if (busyRef.current) return
-    busyRef.current = true
-    setBusy(true)
-    try {
-      toast(await restoreWebdavBackup(kind))
-    } catch (err) {
-      toast(err instanceof Error ? err.message : String(err), 'long')
-    } finally {
-      busyRef.current = false
-      setBusy(false)
-    }
-  }, [])
+  const handleConfirm = useCallback(() => {
+    confirmRef.current?.setVisible(false)
+    void runAction(confirmType == 'export' ? exportToWebdav : importFromWebdav)
+  }, [confirmType, runAction])
 
   const handleUpdateUrl = useCallback((value: string) => {
     updateSetting({ 'sync.webdav.url': value.trim() })
@@ -118,7 +104,7 @@ export default memo(() => {
         label="启用同步"
         onChange={handleSetEnable} />
       <Text style={styles.tip} size={12} color={theme['c-500']}>
-        把列表与「不喜欢」数据存成一个 JSON 文件放在 WebDAV 上，多台设备通过它同步；冲突时会询问合并方向。
+        把列表与「不喜欢」数据存成一个 JSON 文件放在 WebDAV 上，多台设备通过它同步；「导出」用本机数据覆盖远程，「导入」用远程数据覆盖本机。
       </Text>
       <View style={styles.inputs}>
         <InputItem
@@ -145,16 +131,23 @@ export default memo(() => {
           onChanged={(value) => { handleUpdateDir(value) }} />
       </View>
       <View style={styles.btnRow}>
-        <Button onPress={handleTest} disabled={busy}>测试连接</Button>
-        <Button onPress={handleRunSync} disabled={busy}>立即同步</Button>
+        <Button onPress={handleTest} disabled={busy}>测试</Button>
+        <Button onPress={handleExport} disabled={busy}>导出</Button>
+        <Button onPress={handleImport} disabled={busy}>导入</Button>
       </View>
       <Text style={styles.status} size={12} color={theme['c-500']}>
         {busy ? '正在处理…' : lastSyncTime ? `上次同步：${formatTime(lastSyncTime)}` : '尚未同步'}
       </Text>
-      <View style={styles.btnRow}>
-        <Button onPress={() => { void handleRestore('local') }} disabled={busy}>恢复同步前的本机数据</Button>
-        <Button onPress={() => { void handleRestore('remote') }} disabled={busy}>恢复同步前的 WebDAV 数据</Button>
-      </View>
+      <ConfirmAlert
+        ref={confirmRef}
+        confirmText={confirmType == 'export' ? '导出' : '导入'}
+        onConfirm={handleConfirm}>
+        <Text>
+          {confirmType == 'export'
+            ? '将用本机的列表与「不喜欢」数据覆盖 WebDAV 上的 lx-music-data.json，远程原有内容会被替换（覆盖前会先在本机留一份备份）。'
+            : '将用 WebDAV 上的 lx-music-data.json 覆盖本机的列表与「不喜欢」数据，本机原有内容会被替换（覆盖前会先留一份备份）。'}
+        </Text>
+      </ConfirmAlert>
     </View>
   )
 })
