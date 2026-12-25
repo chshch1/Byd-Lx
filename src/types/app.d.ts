@@ -36,6 +36,8 @@ interface GlobalData {
 
   qualityList: LX.QualityList
   apis: Partial<LX.UserApi.UserApiSources>
+  /** 所有已启用脚本上报的源（含未被选为当前音源的那些），供没有内置接口的源兜底取链 */
+  scriptApis: Partial<LX.UserApi.UserApiSources>
   apiInitPromise: [Promise<boolean>, boolean, (success: boolean) => void]
 
   jumpMyListPosition: boolean

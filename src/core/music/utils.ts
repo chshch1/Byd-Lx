@@ -1,4 +1,4 @@
-import musicSdk, { findMusic } from '@/utils/musicSdk'
+import musicSdk, { findMusic, searchMusic } from '@/utils/musicSdk'
 import {
   // getOtherSource as getOtherSourceFromStore,
   // saveOtherSource as saveOtherSourceFromStore,
@@ -75,6 +75,37 @@ export const getOtherSource = async(musicInfo: LX.Music.MusicInfo | LX.Download.
   return promise
 }
 
+
+const looseQualitys: LX.Quality[] = ['flac24bit', 'flac', '320k', '192k', '128k']
+/**
+ * 严格匹配失败时的宽松换源：拿其他平台的搜索结果里最像的几首，只保留一个该曲目真正支持的音质，
+ * 这样 getPlayQuality 不会挑到没有的音质而被整首跳过。
+ */
+export const getLooseOtherSource = async(musicInfo: LX.Music.MusicInfoOnline): Promise<LX.Music.MusicInfoOnline[]> => {
+  const lists: Array<{ list?: LX.Music.MusicInfoOnline[] }> = await searchMusic({
+    name: musicInfo.name,
+    singer: musicInfo.singer,
+    source: musicInfo.source,
+    limit: 10,
+  }).catch(() => [])
+  const candidates: LX.Music.MusicInfoOnline[] = []
+  for (const list of lists) {
+    for (const item of (list.list ?? []).slice(0, 3)) {
+      if (item.source == musicInfo.source) continue
+      if (!assertApiSupport(item.source)) continue
+      const qualitys: LX.Music.MusicInfoOnline['meta']['_qualitys'] = item.meta?._qualitys ?? {}
+      // 脚本返回的搜索结果常常没有 _qualitys，这里按 128k 兜底，否则整首会被质量检查跳过
+      const quality = looseQualitys.find(q => qualitys[q]) ?? '128k'
+      const onlyQualitys = Object.fromEntries([[quality, qualitys[quality] ?? { size: null }]]) as LX.Music.MusicInfoOnline['meta']['_qualitys']
+      const candidate = {
+        ...item,
+        meta: { ...item.meta, _qualitys: onlyQualitys },
+      }
+      candidates.push(candidate as LX.Music.MusicInfoOnline)
+    }
+  }
+  return candidates
+}
 
 export const buildLyricInfo = async(lyricInfo: MakeOptional<LX.Player.LyricInfo, 'rawlrcInfo'>): Promise<LX.Player.LyricInfo> => {
   if (!settingState.setting['player.isS2t']) {
@@ -312,13 +343,15 @@ export const handleGetOnlineMusicUrl = async({ musicInfo, quality, onToggleSourc
     if (!allowToggleSource || err.message == requestMsg.tooManyRequests) throw err
     onToggleSource()
     // eslint-disable-next-line @typescript-eslint/promise-function-async
-    return getOtherSource(musicInfo).then(otherSource => {
-      // console.log('find otherSource', otherSource.length)
-      if (otherSource.length) {
+    return getOtherSource(musicInfo).then(async otherSource => {
+      // 严格匹配（歌名+歌手+时长）找不到时，改用搜索结果里最接近的同名曲目，避免冷门曲目直接放不了
+      const looseMatch = !otherSource.length
+      const candidates = looseMatch ? await getLooseOtherSource(musicInfo) : otherSource
+      if (candidates.length) {
         return getOnlineOtherSourceMusicUrl({
-          musicInfos: [...otherSource],
+          musicInfos: [...candidates],
           onToggleSource,
-          quality,
+          quality: looseMatch ? undefined : quality,
           isRefresh,
           retryedSource: [musicInfo.source],
         }).then(result => {
@@ -331,6 +364,7 @@ export const handleGetOnlineMusicUrl = async({ musicInfo, quality, onToggleSourc
           return result
         })
       }
+      if (musicInfo.source == 'qishui') throw new Error('汽水无法取链，也没换到同曲')
       throw err
     })
   })

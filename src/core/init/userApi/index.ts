@@ -74,7 +74,8 @@ export default async(setting: LX.AppSetting) => {
   const handleStateChange = ({ status, errorMessage, info }: InitParams) => {
     // console.log(status, message, info)
     setUserApiStatus(status, errorMessage)
-    if (!info || info.id !== settingState.setting['common.apiSource']) return
+    if (!info) return
+    const isActiveSource = info.id === settingState.setting['common.apiSource']
     if (status) {
       if (info.sources) {
         let apis: any = {}
@@ -174,11 +175,20 @@ export default async(setting: LX.AppSetting) => {
           }
           qualitys[source as LX.Source] = sourceQualitys
         }
+        // 不管有没有被选为当前音源都登记一份：汽水这类没有内置接口的源要靠它兜底取链
+        const scriptApisBag: LX.UserApi.UserApiSources = isActiveSource ? { ...global.lx.scriptApis, ...apis } : { ...apis, ...global.lx.scriptApis }
+        // 脚本里汽水叫 qs，应用内部叫 qishui，两边的键都登记一份，后面的按源名查找才对得上
+        const aliasApis = scriptApisBag as unknown as Record<string, LX.UserApi.UserApiSourceInfo | undefined>
+        if (aliasApis.qs && !aliasApis.qishui) aliasApis.qishui = aliasApis.qs
+        if (aliasApis.qishui && !aliasApis.qs) aliasApis.qs = aliasApis.qishui
+        global.lx.scriptApis = scriptApisBag
+        if (!isActiveSource) return
         global.lx.qualityList = qualitys
         global.lx.apis = apis
         global.state_event.apiSourceUpdated(settingState.setting['common.apiSource'])
       }
     } else {
+      if (!isActiveSource) return
       if (errorMessage) {
         void tipDialog({
           message: `${global.i18n.t('user_api__init_failed_alert', { name: info.name })}\n${errorMessage}`,

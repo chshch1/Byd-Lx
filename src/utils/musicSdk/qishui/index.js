@@ -2,7 +2,7 @@ import leaderboard from './leaderboard'
 import songList from './songList'
 import musicSearch from './musicSearch'
 import { apis } from '../api-source'
-import { fetchTrackDetail, pickLyricContent, parseQishuiLyric } from './util'
+import { fetchTrackAudioUrl, fetchTrackDetail, pickLyricContent, parseQishuiLyric } from './util'
 
 // 汽水音乐（qishui）：接歌单广场、推荐歌单、热歌/新歌/欧美三张榜、歌曲与歌单搜索
 // 汽水没有洛雪的原生平台位，也没有内置播放接口：
@@ -17,7 +17,7 @@ import { fetchTrackDetail, pickLyricContent, parseQishuiLyric } from './util'
 // 表现就是「歌词获取失败 → 尝试换源 → 播放正常但一直没有歌词」，所以这里统一包一层。
 const createRequest = (promise) => ({ promise, cancelHttp: () => {} })
 
-const NO_URL_ERROR = '汽水音乐没有内置播放接口，已按歌名 + 歌手换源'
+const NO_URL_ERROR = '汽水无法取链'
 
 // 各调用点传进来的 songInfo 字段并不统一：内部 toOldMusicInfo 给 songmid，
 // 脚本/旧数据里可能是 songId，少数场景只剩music id（qishui_<trackId>）
@@ -37,12 +37,46 @@ const qishui = {
   leaderboard,
   songList,
   musicSearch,
+  // 取链顺序：先自定义音源脚本（有脚本时才真去汽水取链），脚本不可用或失败再用内置的曲目详情兜底
   getMusicUrl(songInfo, type) {
+    const id = pickTrackId(songInfo)
+    let scriptRequest = null
+    let scriptError = null
     try {
-      return apis('qishui').getMusicUrl(songInfo, type)
-    } catch {
-      return createRequest(Promise.reject(new Error(NO_URL_ERROR)))
+      scriptRequest = apis('qishui').getMusicUrl(songInfo, type)
+    } catch (err) {
+      scriptError = err
     }
+
+    const viaBuiltin = () => {
+      if (!id) return Promise.reject(new Error(NO_URL_ERROR))
+      return fetchTrackAudioUrl(id).then(url => ({ type, url }))
+    }
+
+    const fail = () => {
+      // 没拿到脚本接口（Api is not found）与脚本取链自己失败要分开说，否则用户会被引去反复检查脚本有没有启用
+      if (scriptError && /Api is not found/i.test(String(scriptError.message))) {
+        return new Error(`${NO_URL_ERROR}：未启用脚本`)
+      }
+      return new Error(`${NO_URL_ERROR}：脚本未取到`)
+    }
+
+    if (scriptRequest && scriptRequest.promise && typeof scriptRequest.promise.then === 'function') {
+      return {
+        promise: scriptRequest.promise.catch(() => viaBuiltin().catch(() => {
+          throw fail()
+        })),
+        cancelHttp: () => {
+          try {
+            if (scriptRequest.cancelHttp) scriptRequest.cancelHttp()
+          } catch {}
+        },
+      }
+    }
+
+    return createRequest(viaBuiltin().catch(() => {
+      throw fail()
+    }))
   },
   getMusicUrls(musicInfo, cb) {
     const tasks = []

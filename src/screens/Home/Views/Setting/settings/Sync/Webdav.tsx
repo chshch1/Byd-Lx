@@ -149,28 +149,40 @@ export default memo(() => {
         把列表与「不喜欢」数据存成一个 JSON 文件放在 WebDAV 上，多台设备通过它同步；「导出」用本机数据覆盖远程，「导入」用远程数据覆盖本机。
       </Text>
       <View style={styles.inputs}>
-        <InputItem
-          value={url}
-          label="地址"
-          placeholder="https://dav.jianguoyun.com/dav/"
-          inputMode="url"
-          onChanged={(value) => { handleUpdateUrl(value) }} />
-        <InputItem
-          value={user}
-          label="用户名"
-          placeholder="WebDAV 账号（坚果云填登录邮箱）"
-          onChanged={(value) => { handleUpdateUser(value) }} />
-        <InputItem
-          value={password}
-          label="密码"
-          placeholder="WebDAV 密码（坚果云填应用密码）"
-          secureTextEntry
-          onChanged={(value) => { handleUpdatePassword(value) }} />
-        <InputItem
-          value={dir}
-          label="远程目录"
-          placeholder="lx-music"
-          onChanged={(value) => { handleUpdateDir(value) }} />
+        <View style={styles.row}>
+          <InputItem
+            containerStyle={styles.colLeft}
+            inputStyle={styles.inputFull}
+            value={url}
+            label="地址"
+            placeholder="https://dav.jianguoyun.com/dav/"
+            inputMode="url"
+            onChanged={(value) => { handleUpdateUrl(value) }} />
+          <InputItem
+            containerStyle={styles.colRight}
+            inputStyle={styles.inputFull}
+            value={dir}
+            label="远程目录"
+            placeholder="lx-music"
+            onChanged={(value) => { handleUpdateDir(value) }} />
+        </View>
+        <View style={styles.row}>
+          <InputItem
+            containerStyle={styles.colLeft}
+            inputStyle={styles.inputFull}
+            value={user}
+            label="用户名"
+            placeholder="WebDAV 账号（坚果云填登录邮箱）"
+            onChanged={(value) => { handleUpdateUser(value) }} />
+          <InputItem
+            containerStyle={styles.colRight}
+            inputStyle={styles.inputFull}
+            value={password}
+            label="密码"
+            placeholder="WebDAV 密码（坚果云填应用密码）"
+            secureTextEntry
+            onChanged={(value) => { handleUpdatePassword(value) }} />
+        </View>
       </View>
       <View style={styles.btnRow}>
         <Button onPress={handleTest} disabled={busy}>测试</Button>
@@ -203,6 +215,24 @@ const styles = createStyle({
   },
   inputs: {
     marginTop: 8,
+  },
+  row: {
+    flexDirection: 'row',
+  },
+  colLeft: {
+    flex: 1,
+    paddingLeft: 25,
+    paddingRight: 5,
+    marginBottom: 15,
+  },
+  colRight: {
+    flex: 1,
+    paddingLeft: 5,
+    paddingRight: 15,
+    marginBottom: 15,
+  },
+  inputFull: {
+    maxWidth: '100%',
   },
   btnRow: {
     flexDirection: 'row',

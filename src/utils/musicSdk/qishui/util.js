@@ -81,7 +81,7 @@ export const lunaPost = (path, payload = {}) => {
     method: 'post',
     headers: {
       'User-Agent': APP_UA,
-      'Accept': 'application/json',
+      Accept: 'application/json',
       'Content-Type': 'application/json',
     },
     body: payload,
@@ -183,6 +183,57 @@ export const fetchTrackDetail = async(trackId) => {
   const list = Array.isArray(data && data.media_list) ? data.media_list : []
   const item = list.find(media => String((media && media.media_id) || (media && media.track_entity && media.track_entity.base_info && media.track_entity.base_info.id)) === id) || list[0]
   return (item && item.track_entity) || null
+}
+
+const isAudioUrl = (url) => {
+  if (typeof url !== 'string' || !/^https?:\/\//i.test(url) || url.length > 2048) return false
+  if (/\.(jpe?g|png|webp|gif|bm?p|svg|lrc|json|mp4|m3u8)(\?|$)/i.test(url)) return false
+  if (/douyinpic|avatar|\/img\//i.test(url)) return false
+  return true
+}
+
+/**
+ * 在曲目实体里找播放地址：接口字段名随版本变动过（play_url / audio_info.url_list / video_model ...），
+ * 这里按字段名打分递归查找，宁可找不到也不返回封面之类的图片链接
+ */
+const findPlayUrl = (entity) => {
+  const hits = []
+  const walk = (node, path, depth) => {
+    if (!node || depth > 6) return
+    if (typeof node === 'string') {
+      if (isAudioUrl(node)) hits.push({ url: node, path })
+      return
+    }
+    if (typeof node !== 'object') return
+    for (const key of Object.keys(node)) {
+      const value = node[key]
+      const nextPath = `${path}.${key}`
+      if (typeof value === 'string') {
+        if (!isAudioUrl(value)) continue
+        let score = 0
+        if (/play/i.test(key)) score += 6
+        if (/audio|stream|music/i.test(key)) score += 5
+        if (/url|uri|src/i.test(key)) score += 2
+        if (/backup|backup_url/i.test(key)) score -= 1
+        hits.push({ url: value, path: nextPath, score })
+      } else {
+        walk(value, nextPath, depth + 1)
+      }
+    }
+  }
+  walk(entity, '', 0)
+  if (!hits.length) return ''
+  hits.sort((a, b) => (b.score || 0) - (a.score || 0))
+  return hits[0].url
+}
+
+/** 内置取链：直接用车机 Luna 平台的单曲详情找音频地址，取不到就抛错交给上层兜底 */
+export const fetchTrackAudioUrl = async(trackId) => {
+  const track = await fetchTrackDetail(trackId)
+  if (!track) throw new Error('汽水未返回曲目信息')
+  const url = findPlayUrl(track)
+  if (!url) throw new Error('汽水未返回可播放地址')
+  return url
 }
 
 const formatLrcTime = (ms) => {

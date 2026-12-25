@@ -138,7 +138,11 @@ export const toast = (message: string, duration: 'long' | 'short' = 'short', pos
 export const openUrl = async(url: string): Promise<void> => Linking.canOpenURL(url).then(async() => Linking.openURL(url))
 
 export const assertApiSupport = (source: LX.Source): boolean => {
-  return source == 'local' || global.lx.qualityList[source] != null
+  if (source == 'local') return true
+  if (global.lx.qualityList[source] != null) return true
+  // 没有内置接口、但用户启用过带它的音源脚本（汽水、换源兜底这些都靠这条）
+  const scriptApis = global.lx.scriptApis
+  return !!(scriptApis && (scriptApis as Record<string, unknown>)[source])
 }
 
 // const handleRemoveDataMultiple = async keys => {
