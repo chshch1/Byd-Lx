@@ -50,8 +50,8 @@ export default forwardRef<BlankViewType, BlankViewProps>(({ onSearch }, ref) => 
         ? (
             <ScrollView>
               <View style={styles.content}>
-                { isShowHotSearch ? <HotSearch ref={hotSearchRef} onSearch={onSearch} /> : null }
                 { isShowHistorySearch ? <HistorySearch ref={historySearchRef} onSearch={onSearch} /> : null }
+                { isShowHotSearch ? <HotSearch ref={hotSearchRef} onSearch={onSearch} /> : null }
               </View>
             </ScrollView>
           )
