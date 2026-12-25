@@ -253,7 +253,10 @@ const handlePlay = async() => {
 
   if (!musicInfo) return
 
-  await setStop()
+  // 切歌时不能用 setStop()：TrackPlayer.stop() 会释放音频焦点并让 MediaSession 失活，
+  // 车机（DiLink 默认音乐联动）会趁机把原厂音乐拉起来放几秒。改成 pause：焦点与会话都保持，
+  // 新歌接上就继续播，中间不会再穿插车机音乐的声音。
+  await setPause().catch(() => {})
   global.app_event.pause()
 
   clearDelayNextTimeout()

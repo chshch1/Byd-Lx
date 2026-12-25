@@ -171,12 +171,13 @@ const handlePlayMusic = async(musicInfo: LX.Player.PlayMusic, url: string, time:
         await TrackPlayer.play()
       }
     }
-  } else {
+  } else if (isTempTrack(track.id as string)) {
     await TrackPlayer.pause()
-    if (!isTempTrack(track.id as string)) {
-      await TrackPlayer.seekTo(time)
-      await TrackPlayer.play()
-    }
+  } else {
+    // 真实曲目直接 seek 后播放，不再先 pause：pause→play 的空档会让车机把
+    // 媒体焦点判给原厂音乐，出现切歌时穿插几秒车机声音的问题
+    if (time) await TrackPlayer.seekTo(time)
+    await TrackPlayer.play()
   }
 
   if (queue.length > 2) {
