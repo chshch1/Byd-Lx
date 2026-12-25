@@ -12,7 +12,7 @@ import { useSettingValue } from '@/store/setting/hook'
 import { updateSetting } from '@/core/common'
 import { getWebdavSyncState } from '@/utils/data'
 import { createStyle, toast } from '@/utils/tools'
-import { exportToWebdav, importFromWebdav, syncWebdav, testWebdav } from '@/plugins/sync/webdav'
+import { exportToWebdav, importFromWebdav, restoreWebdavBackup, syncWebdav, testWebdav } from '@/plugins/sync/webdav'
 
 const formatTime = (timestamp: number) => {
   if (!timestamp) return ''
@@ -21,7 +21,26 @@ const formatTime = (timestamp: number) => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-type ConfirmType = 'export' | 'import'
+type ConfirmType = 'export' | 'import' | 'restoreLocal' | 'restoreRemote'
+
+const confirmCopy: Record<ConfirmType, { button: string, text: string }> = {
+  export: {
+    button: '导出',
+    text: '将用本机的列表与「不喜欢」数据覆盖 WebDAV 上的 lx-music-data.json，远程原有内容会被替换（覆盖前会先在本机留一份备份）。',
+  },
+  import: {
+    button: '导入',
+    text: '将用 WebDAV 上的 lx-music-data.json 覆盖本机的列表与「不喜欢」数据，本机原有内容会被替换（覆盖前会先留一份备份）。',
+  },
+  restoreLocal: {
+    button: '恢复本地',
+    text: '将用上次同步前保存的本机备份覆盖当前本机数据，当前内容会被替换（恢复前会再留一份备份）。',
+  },
+  restoreRemote: {
+    button: '恢复远程',
+    text: '将用上次同步前抓取的 WebDAV 备份覆盖当前本机数据，当前内容会被替换（恢复前会再留一份备份）。',
+  },
+}
 
 export default memo(() => {
   const theme = useTheme()
@@ -79,9 +98,32 @@ export default memo(() => {
     confirmRef.current?.setVisible(true)
   }, [])
 
+  const handleRestoreLocal = useCallback(() => {
+    setConfirmType('restoreLocal')
+    confirmRef.current?.setVisible(true)
+  }, [])
+
+  const handleRestoreRemote = useCallback(() => {
+    setConfirmType('restoreRemote')
+    confirmRef.current?.setVisible(true)
+  }, [])
+
   const handleConfirm = useCallback(() => {
     confirmRef.current?.setVisible(false)
-    void runAction(confirmType == 'export' ? exportToWebdav : importFromWebdav)
+    switch (confirmType) {
+      case 'export':
+        void runAction(exportToWebdav)
+        break
+      case 'import':
+        void runAction(importFromWebdav)
+        break
+      case 'restoreLocal':
+        void runAction(async() => restoreWebdavBackup('local'))
+        break
+      case 'restoreRemote':
+        void runAction(async() => restoreWebdavBackup('remote'))
+        break
+    }
   }, [confirmType, runAction])
 
   const handleUpdateUrl = useCallback((value: string) => {
@@ -135,18 +177,18 @@ export default memo(() => {
         <Button onPress={handleExport} disabled={busy}>导出</Button>
         <Button onPress={handleImport} disabled={busy}>导入</Button>
       </View>
+      <View style={styles.btnRow}>
+        <Button onPress={handleRestoreLocal} disabled={busy}>恢复本地</Button>
+        <Button onPress={handleRestoreRemote} disabled={busy}>恢复远程</Button>
+      </View>
       <Text style={styles.status} size={12} color={theme['c-500']}>
         {busy ? '正在处理…' : lastSyncTime ? `上次同步：${formatTime(lastSyncTime)}` : '尚未同步'}
       </Text>
       <ConfirmAlert
         ref={confirmRef}
-        confirmText={confirmType == 'export' ? '导出' : '导入'}
+        confirmText={confirmCopy[confirmType].button}
         onConfirm={handleConfirm}>
-        <Text>
-          {confirmType == 'export'
-            ? '将用本机的列表与「不喜欢」数据覆盖 WebDAV 上的 lx-music-data.json，远程原有内容会被替换（覆盖前会先在本机留一份备份）。'
-            : '将用 WebDAV 上的 lx-music-data.json 覆盖本机的列表与「不喜欢」数据，本机原有内容会被替换（覆盖前会先留一份备份）。'}
-        </Text>
+        <Text>{confirmCopy[confirmType].text}</Text>
       </ConfirmAlert>
     </View>
   )
