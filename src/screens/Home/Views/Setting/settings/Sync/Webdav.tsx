@@ -176,8 +176,6 @@ export default memo(() => {
         <Button onPress={handleTest} disabled={busy}>测试</Button>
         <Button onPress={handleExport} disabled={busy}>导出</Button>
         <Button onPress={handleImport} disabled={busy}>导入</Button>
-      </View>
-      <View style={styles.btnRow}>
         <Button onPress={handleRestoreLocal} disabled={busy}>恢复本地</Button>
         <Button onPress={handleRestoreRemote} disabled={busy}>恢复远程</Button>
       </View>
