@@ -1,7 +1,6 @@
 import { btoa } from 'react-native-quick-base64'
 
 import settingState from '@/store/setting/state'
-import { selectSyncMode } from '@/core/sync'
 import { setWebdavRemoteBackup, setWebdavSyncState, getWebdavSyncState, getWebdavRemoteBackup } from '@/utils/data'
 import { toMD5 } from '@/utils/tools'
 import { getLocalListData, setLocalListData } from './listEvent'
@@ -297,45 +296,14 @@ export const syncWebdav = async(): Promise<WebdavSyncResult> => {
       return { action: 'download', message: '已拉取 WebDAV 上的新数据' }
     }
 
-    // 两边都改过（或首次同步且两边都有数据），交给用户决定
-    let mode: LX.Sync.List.SyncMode
-    try {
-      mode = await selectSyncMode('WebDAV', 'list')
-    } catch {
-      return { action: 'cancel', message: '已取消同步' }
-    }
-
-    switch (mode) {
-      case 'merge_local_remote':
-      case 'merge_remote_local': {
-        const merged = mode == 'merge_local_remote'
-          ? mergeData(local, remote.payload.data)
-          : mergeData(remote.payload.data, local)
-        await saveBackup(local, remote)
-        await applyRemoteData(merged)
-        await pushRemote(cfg, merged)
-        log.info(`[webdav] merged (${mode})`)
-        return { action: 'merge', message: '已合并两边数据并同步到 WebDAV' }
-      }
-      case 'overwrite_local_remote':
-      case 'overwrite_local_remote_full': {
-        await saveBackup(local, remote)
-        await pushRemote(cfg, local)
-        log.info('[webdav] local overwrite remote')
-        return { action: 'upload', message: '已用本机数据覆盖 WebDAV' }
-      }
-      case 'overwrite_remote_local':
-      case 'overwrite_remote_local_full': {
-        await saveBackup(local, remote)
-        await applyRemoteData(remote.payload.data)
-        await setWebdavSyncState({ md5: remoteMd5, updatedAt: remote.payload.updatedAt || Date.now(), syncedAt: Date.now() })
-        log.info('[webdav] remote overwrite local')
-        return { action: 'download', message: '已用 WebDAV 数据覆盖本机' }
-      }
-      case 'cancel':
-      default:
-        return { action: 'cancel', message: '已取消同步' }
-    }
+    // 两边都改过（或首次同步且两边都有数据）：直接并集合并，不再弹选择框。
+    // 合并只增不删，同一条目冲突时以本机为准；歌单名与来源另按 locationUpdateTime 取较新的一方。
+    const merged = mergeData(local, remote.payload.data)
+    await saveBackup(local, remote)
+    await applyRemoteData(merged)
+    await pushRemote(cfg, merged)
+    log.info('[webdav] merged automatically')
+    return { action: 'merge', message: '已自动合并两边数据并同步到 WebDAV' }
   } catch (err: any) {
     log.error(`[webdav] sync error: ${err?.message}`)
     throw err
