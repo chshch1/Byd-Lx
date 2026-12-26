@@ -149,13 +149,17 @@ globalThis.lx_setup = (key, id, name, description, version, author, homepage, ra
   const events = {
     request: null,
   }
-  const allSources = ['kw', 'kg', 'tx', 'wy', 'mg', 'local']
+  // 宿主侧的白名单：脚本上报的源不在这里会被直接丢掉，即使脚本显示「初始化成功」。
+  // qs / qishui 是汽水音乐在各类脚本里的两种写法，本应用内部用 qishui。
+  const allSources = ['kw', 'kg', 'tx', 'wy', 'mg', 'qs', 'qishui', 'local']
   const supportQualitys = {
     kw: ['128k', '320k', 'flac', 'flac24bit'],
     kg: ['128k', '320k', 'flac', 'flac24bit'],
     tx: ['128k', '320k', 'flac', 'flac24bit'],
     wy: ['128k', '320k', 'flac', 'flac24bit'],
     mg: ['128k', '320k', 'flac', 'flac24bit'],
+    qs: ['128k'],
+    qishui: ['128k'],
     local: [],
   }
   const supportActions = {
@@ -165,6 +169,8 @@ globalThis.lx_setup = (key, id, name, description, version, author, homepage, ra
     wy: ['musicUrl'],
     mg: ['musicUrl'],
     xm: ['musicUrl'],
+    qs: ['musicUrl', 'lyric', 'pic'],
+    qishui: ['musicUrl', 'lyric', 'pic'],
     local: ['musicUrl', 'lyric', 'pic'],
   }
 

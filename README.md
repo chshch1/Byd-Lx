@@ -38,6 +38,12 @@
 
 ---
 
+## 🆕 v0.2.3 更新要点
+
+- **真正根因**：宿主预加载脚本 `android/app/src/main/assets/script/user-api-preload.js` 的 `allSources` 是写死的白名单，脚本上报的 `qs`（汽水）在初始化阶段就被丢掉，所以界面显示「初始化成功」但 `global.lx.apis` 里永远没有汽水。已把 `qs` / `qishui` 加入 `allSources`，并补上对应 `supportQualitys`（128k）与 `supportActions`（musicUrl / lyric / pic）。
+
+---
+
 ## 🆕 v0.2.2 更新要点
 
 - **修复汽水音乐完全放不出来**：汽水取链失败后走换源，但换源候选会被「当前选中音源的支持性」检查整批丢掉（酷我/酷狗/QQ/咪咕都没登记在当前音源里），于是一首都不剩。现在只要任一已启用脚本登记过该源就算支持；脚本里 `qs` 与应用内部 `qishui` 的键互相补齐。
@@ -168,7 +174,7 @@ cd android
 ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
-产物：`android/app/build/outputs/apk/release/BydLX-v0.2.2-arm64-v8a.apk`。
+产物：`android/app/build/outputs/apk/release/BydLX-v0.2.3-arm64-v8a.apk`。
 
 低配构建机上可能遇到的两个坑（仓库内已修）：
 
@@ -179,7 +185,7 @@ cd android
 
 ## 📦 安装与车机设置
 
-1. 下载 `BydLX-v0.2.2.apk`，车机端用 U 盘或浏览器安装（需允许未知来源）。
+1. 下载 `BydLX-v0.2.3.apk`，车机端用 U 盘或浏览器安装（需允许未知来源）。
 2. 首次打开后进「设置 → 播放设置」，按需开启「语音提示」。
 3. 系统「默认音乐」/「媒体」设置里选择「洛雪音乐」——若列表里没有，重启一次车机再找（包名白名单需要开机扫描）。
 4. 方向盘：上一曲 / 下一曲 / 暂停 / 播放直接生效；车机上的硬件「媒体」键被 BYD 窗口管理器拦截，普通应用无法接管。
