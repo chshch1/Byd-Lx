@@ -95,6 +95,32 @@ public final class MediaKeyRouter {
     return launchAppWithAction(context, action);
   }
 
+  /**
+   * 本应用当前是否有活跃的媒体会话。
+   *
+   * 车机上还装着原厂音乐、收音机等播放器，它们同样依赖 ACTION_MEDIA_BUTTON。
+   * 本应用没在接管播放时就不要拦这个广播，否则会把这些应用的按键吞掉。
+   */
+  public static boolean hasOwnActiveSession(Context context) {
+    try {
+      MediaSessionManager manager =
+          (MediaSessionManager) context.getSystemService(Context.MEDIA_SESSION_SERVICE);
+      // 拿不到会话服务时按老行为处理，避免个别固件上方向盘完全失灵
+      if (manager == null) return true;
+      List<MediaController> raw = manager.getActiveSessions(null);
+      if (raw == null) return false;
+      for (MediaController c : raw) {
+        if (c == null || c.getPackageName() == null) continue;
+        if (context.getPackageName().equals(c.getPackageName())) return true;
+      }
+      return false;
+    } catch (Throwable e) {
+      // 个别固件 getActiveSessions 会直接抛 SecurityException，这里按「有会话」处理
+      Log.w(TAG, "读取活跃会话失败，按有会话处理: " + e);
+      return true;
+    }
+  }
+
   /** 路径 1：直接投递给本 app 的活动 MediaSession（进程内的 RNTP 会话） */
   private static boolean dispatchToActiveSession(Context context, KeyEvent event) {
     try {

@@ -38,6 +38,16 @@
 
 ---
 
+## 🆕 v0.2.4 更新要点
+
+- **修复 WebDAV 备份互相清空**：`恢复本地 / 恢复远程` 之前会在恢复前把另一半备份写成空，用过一次另一个按钮就永久失效。现在恢复前保留远端备份原文，「恢复远程」同时把同步状态对齐到远端，不会再被下次同步判成两端都改过。
+- **媒体键不再抢别人的按键**：`MediaKeyReceiver` 原来对所有 `ACTION_MEDIA_BUTTON` 都 `abortBroadcast()`，本应用没在播放时也会吞掉原厂音乐 / 收音机的按键。现在只有本应用为活跃媒体会话时才拦截，其余情况放行。
+- **补丁失败即中断构建**：`patch-track-player.js` 匹配不到上游代码时由 `console.warn` 改为直接退出非 0，避免产出「能装但车机键失效」的包。
+- **清理**：删除已无引用的 `src/plugins/sync/client`（6 文件）；删除含 RSA 私钥的上游调试脚本 `test.js`；`package.json` 的 repository / homepage / bugs / author 改回本仓库；`version.js` 去掉算了不用的 ABI 选择逻辑。
+- **文档对齐**：README 的工作流名改为实际的 `build-apk.yml`；CI 与本地的 keystore 统一为 `lxmusic-byd.keystore`；FAQ 重写为车机版常见问题；CHANGELOG 增加车机版变更表。
+
+---
+
 ## 🆕 v0.2.3 更新要点
 
 - **真正根因**：宿主预加载脚本 `android/app/src/main/assets/script/user-api-preload.js` 的 `allSources` 是写死的白名单，脚本上报的 `qs`（汽水）在初始化阶段就被丢掉，所以界面显示「初始化成功」但 `global.lx.apis` 里永远没有汽水。已把 `qs` / `qishui` 加入 `allSources`，并补上对应 `supportQualitys`（128k）与 `supportActions`（musicUrl / lyric / pic）。
@@ -138,7 +148,7 @@ Byd-Lx/
 ├── publish/version.json          升级信息文件
 ├── doc/BYD-DILINK.md             车机适配说明、构建参数、自检命令、已知限制
 ├── metro.config.js               Metro 排除原生目录（inotify 上限低的环境必需）
-└── .github/workflows/build-byd.yml 出包工作流（workflow_dispatch / byd-* tag）
+└── .github/workflows/build-apk.yml 出包工作流（workflow_dispatch / v* tag）
 ```
 
 ---
@@ -174,7 +184,7 @@ cd android
 ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
-产物：`android/app/build/outputs/apk/release/BydLX-v0.2.3-arm64-v8a.apk`。
+产物：`android/app/build/outputs/apk/release/BydLX-v0.2.4-arm64-v8a.apk`。
 
 低配构建机上可能遇到的两个坑（仓库内已修）：
 
@@ -185,7 +195,7 @@ cd android
 
 ## 📦 安装与车机设置
 
-1. 下载 `BydLX-v0.2.3.apk`，车机端用 U 盘或浏览器安装（需允许未知来源）。
+1. 下载 `BydLX-v0.2.4.apk`，车机端用 U 盘或浏览器安装（需允许未知来源）。
 2. 首次打开后进「设置 → 播放设置」，按需开启「语音提示」。
 3. 系统「默认音乐」/「媒体」设置里选择「洛雪音乐」——若列表里没有，重启一次车机再找（包名白名单需要开机扫描）。
 4. 方向盘：上一曲 / 下一曲 / 暂停 / 播放直接生效；车机上的硬件「媒体」键被 BYD 窗口管理器拦截，普通应用无法接管。

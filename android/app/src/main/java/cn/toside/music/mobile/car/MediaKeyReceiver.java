@@ -19,6 +19,13 @@ public class MediaKeyReceiver extends BroadcastReceiver {
     if (intent == null) return;
     if (!Intent.ACTION_MEDIA_BUTTON.equals(intent.getAction())) return;
 
+    // 本应用不是活跃媒体会话（没在接管播放）时直接放行：
+    // 有序广播一旦 abort，原厂音乐、收音机等其他播放器就再也收不到这个按键
+    if (!MediaKeyRouter.hasOwnActiveSession(context)) {
+      Log.i(MediaKeyRouter.TAG, "本应用不是活跃媒体会话，放行媒体键");
+      return;
+    }
+
     KeyEvent event = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
     if (event == null) return;
 

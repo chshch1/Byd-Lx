@@ -116,7 +116,7 @@ cd android
 - 装好后在 桌面「小迪」→ 默认音乐播放器 里就能选到"洛雪音乐"；
 - 不传 `-PtestAppId` 时包名保持 `cn.toside.music.mobile`，适合只做本地播放/自用测试。
 
-签名用的是本仓库本地生成的 `android/app/lxmusic-byd.keystore`（口令见 `android/app/keystore.properties`，
+签名用的是本仓库本地生成的 `android/app/lxmusic-byd.keystore`（CI 里由 secrets 还原为同名文件）（口令见 `android/app/keystore.properties`，
 两者都被 .gitignore 忽略，重新 clone 后需要自己生成）（口令见 `android/app/keystore.properties`），
 只适合自用/侧载；要上架或长期维护请换成自己的签名。
 

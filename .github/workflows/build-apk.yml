@@ -64,16 +64,16 @@ jobs:
           KS_KEY_PASS: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
         run: |
           if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 --decode > app/byd.keystore
+            echo "$KS_B64" | base64 --decode > app/lxmusic-byd.keystore
             STORE_PASS="$KS_PASS"; KEY_ALIAS="$KS_ALIAS"; KEY_PASS="$KS_KEY_PASS"
           else
-            keytool -genkeypair -v -keystore app/byd.keystore -alias lxmusicbyd \
+            keytool -genkeypair -v -keystore app/lxmusic-byd.keystore -alias lxmusicbyd \
               -keyalg RSA -keysize 2048 -validity 10950 \
               -storepass lxmusicbyd -keypass lxmusicbyd \
               -dname "CN=BydLX, O=Personal, C=CN"
             STORE_PASS=lxmusicbyd; KEY_ALIAS=lxmusicbyd; KEY_PASS=lxmusicbyd
           fi
-          printf 'storeFile=byd.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+          printf 'storeFile=lxmusic-byd.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$STORE_PASS" "$KEY_ALIAS" "$KEY_PASS" > keystore.properties
 
       - name: Cache Gradle (caches + wrapper + 构建目录)

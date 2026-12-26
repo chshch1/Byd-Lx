@@ -1,5 +1,21 @@
 # lx-music-mobile change log
 
+> 本仓库是车机二开版（洛雪音乐 / BydLX），版本线从 0.1.0 重新起算，与上游 1.9.x 分开记录。
+> 车机版的变更摘要见下表，详细内容见 [README](README.md#-版本与更新要点) 与 GitHub Releases。
+> 下面的 1.9.x 段落是上游历史，仅作参考。
+
+## BydLX 车机版
+
+| 版本 | 主要内容 |
+|---|---|
+| 0.2.4 | 修复 WebDAV「恢复本地/恢复远程」互相清空备份；媒体键只在本应用为活跃会话时拦截；补丁脚本匹配失败即中断构建；清理死代码、私钥调试脚本与文档不一致 |
+| 0.2.3 | 修复汽水音乐在宿主预加载白名单中被丢弃（`user-api-preload.js` 的 `allSources` 不含 `qs`） |
+| 0.2.2 | 汽水取链四级兜底，换源候选不再被当前音源支持性检查整批丢弃 |
+| 0.2.1 | 切歌改用 pause 保持音频焦点，避免车机原厂音乐插播 |
+| 0.2.0 | 新增 WebDAV 数据同步（导出/导入/恢复），桌面歌词支持多行 |
+| 0.1.0 | 首个车机版：默认音乐意图、方向盘媒体键、小迪语音点歌 |
+
+
 All notable changes to this project will be documented in this file.
 
 Project versioning adheres to [Semantic Versioning](http://semver.org/).

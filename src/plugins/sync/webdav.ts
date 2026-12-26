@@ -181,13 +181,15 @@ const pushRemote = async(cfg: WebdavConfig, data: WebdavData) => {
   return payload
 }
 
-const saveBackup = async(local: WebdavData, remote: { payload: WebdavPayload, text: string } | null) => {
+// keepRemote：本次只备份本机数据时，把上一次的远端备份原样保留，
+// 否则「恢复本地」会把远端备份清空，之后「恢复远程」就永久没有内容了
+const saveBackup = async(local: WebdavData, remote: { payload: WebdavPayload, text: string } | null, keepRemote?: { text: string, md5: string, updatedAt: number } | null) => {
   try {
     await setWebdavRemoteBackup({
       savedAt: Date.now(),
-      updatedAt: remote?.payload.updatedAt ?? 0,
-      md5: remote?.payload.md5 ?? '',
-      text: remote?.text ?? '',
+      updatedAt: remote?.payload.updatedAt ?? keepRemote?.updatedAt ?? 0,
+      md5: remote?.payload.md5 ?? keepRemote?.md5 ?? '',
+      text: remote?.text ?? keepRemote?.text ?? '',
       localText: JSON.stringify({ version: 1, updatedAt: Date.now(), md5: getMd5(local), data: local }),
       localMd5: getMd5(local),
     })
@@ -396,8 +398,17 @@ export const restoreWebdavBackup = async(kind: 'local' | 'remote'): Promise<stri
     throw new Error('备份内容已损坏，无法恢复')
   }
   if (!payload?.data?.list) throw new Error('备份内容已损坏，无法恢复')
-  // 恢复前把当前数据再备份一次，方便反悔
-  await saveBackup(await collectLocalData(), null)
+  // 恢复前把当前数据再备份一次，方便反悔；但这一半的远端备份要原样留着，
+  // 否则恢复一次之后另一个按钮就没有可恢复的内容了
+  await saveBackup(await collectLocalData(), null, {
+    text: backup.text,
+    md5: backup.md5,
+    updatedAt: backup.updatedAt,
+  })
   await applyRemoteData(payload.data)
+  // 恢复远程等于本机与远端重新对齐，同步状态跟着远端走，避免下次同步误判成双端都改过
+  if (kind == 'remote') {
+    await setWebdavSyncState({ md5: payload.md5, updatedAt: payload.updatedAt, syncedAt: Date.now() })
+  }
   return kind == 'local' ? '已恢复同步前的本机数据' : '已恢复同步前的 WebDAV 数据'
 }

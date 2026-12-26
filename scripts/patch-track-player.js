@@ -33,21 +33,24 @@ const FILE = path.join(
 )
 
 if (!fs.existsSync(FILE)) {
-  console.log('[patch-track-player] 未找到 react-native-track-player，跳过')
-  process.exit(0)
+  console.error('[patch-track-player] 未找到 react-native-track-player，车机能力补丁无法应用，构建终止')
+  process.exit(1)
 }
 
 let src = fs.readFileSync(FILE, 'utf8')
 const original = src
 let count = 0
 
+const missed = []
 const replace = (from, to, tag) => {
   if (!src.includes(from)) {
     if (src.includes(to)) {
       console.log(`[patch-track-player] ${tag}: 已是补丁后状态`)
       return
     }
-    console.warn(`[patch-track-player] ${tag}: 未匹配到目标代码，可能上游已变更，请检查`)
+    // 匹配不到就记下来，最后统一让构建失败：静默产出「能装但车机键失效」的包比构建失败更糟
+    console.error(`[patch-track-player] ${tag}: 未匹配到目标代码，上游可能已变更`)
+    missed.push(tag)
     return
   }
   src = src.replace(from, to)
@@ -89,6 +92,11 @@ replace(
   + '        if (!session.isActive()) this.session.setActive(true);',
   'session keep active',
 )
+
+if (missed.length) {
+  console.error(`[patch-track-player] 有 ${missed.length} 处补丁未应用（${missed.join(', ')}），构建终止`)
+  process.exit(1)
+}
 
 if (src !== original) {
   fs.writeFileSync(FILE, src)

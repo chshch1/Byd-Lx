@@ -1,16 +1,7 @@
 import { httpGet } from '@/utils/request'
-import { author, name } from '../../package.json'
 import { downloadFile, stopDownload, temporaryDirectoryPath } from '@/utils/fs'
-import { getSupportedAbis, installApk } from '@/utils/nativeModules/utils'
+import { installApk } from '@/utils/nativeModules/utils'
 import { APP_PROVIDER_NAME } from '@/config/constant'
-
-const abis = [
-  'arm64-v8a',
-  'armeabi-v7a',
-  'x86_64',
-  'x86',
-  'universal',
-]
 
 const UPDATE_REPO = 'chshch1/Byd-Lx'
 
@@ -71,19 +62,12 @@ export const getVersionInfo = async(index = 0) => {
   })
 }
 
-const getTargetAbi = async() => {
-  const supportedAbis = await getSupportedAbis()
-  for (const abi of abis) {
-    if (supportedAbis.includes(abi)) return abi
-  }
-  return abis[abis.length - 1]
-}
 let downloadJobId = null
 const noop = (total, download) => {}
 let apkSavePath
 
 export const downloadNewVersion = async(version, onDownload = noop) => {
-  const abi = await getTargetAbi()
+  // 发布只出 arm64-v8a 单包，文件名不带 ABI，直接用固定地址即可
   const url = `https://github.com/${UPDATE_REPO}/releases/download/v${version}/BydLX-v${version}.apk`
   let savePath = temporaryDirectoryPath + '/lx-music-mobile.apk'
 
