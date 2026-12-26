@@ -38,6 +38,13 @@
 
 ---
 
+## 🆕 v0.2.6 更新要点
+
+- **修复「设为默认音乐后，喊小迪『播放音乐』仍打开车机自带音乐」**：小迪的第三方音乐白名单（`ThirdMusicDaoManger`）不是读系统设置，而是靠应用主动广播 `com.byd.action.FUNCTION_UPDATE` 注册，且这份注册表在重装、清数据、车机重启后会丢。原来只在 AppState 变 active 时注册，冷启动时 AppState 初始就是 active、不会触发事件，等于从来没注册过。现在 `MainApplication.onCreate()` 每次进程启动都补注册一次，JS 初始化时也补一次。
+- 注册用显式广播（`setPackage("com.byd.autovoice")`），不受 Android 8+ 隐式广播限制。
+
+---
+
 ## 🆕 v0.2.5 更新要点
 
 - **同步不再弹选择框，默认自动合并**：本机与 WebDAV 两边都改过时，原来会弹「合并 / 覆盖 / 取消」让你选，现在直接并集合并并回写 WebDAV。合并只增不删，同一条目冲突以本机为准，歌单名与来源按最近修改时间取较新的一方。
@@ -191,7 +198,7 @@ cd android
 ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
-产物：`android/app/build/outputs/apk/release/BydLX-v0.2.5-arm64-v8a.apk`。
+产物：`android/app/build/outputs/apk/release/BydLX-v0.2.6-arm64-v8a.apk`。
 
 低配构建机上可能遇到的两个坑（仓库内已修）：
 
@@ -202,7 +209,7 @@ cd android
 
 ## 📦 安装与车机设置
 
-1. 下载 `BydLX-v0.2.5.apk`，车机端用 U 盘或浏览器安装（需允许未知来源）。
+1. 下载 `BydLX-v0.2.6.apk`，车机端用 U 盘或浏览器安装（需允许未知来源）。
 2. 首次打开后进「设置 → 播放设置」，按需开启「语音提示」。
 3. 系统「默认音乐」/「媒体」设置里选择「洛雪音乐」——若列表里没有，重启一次车机再找（包名白名单需要开机扫描）。
 4. 方向盘：上一曲 / 下一曲 / 暂停 / 播放直接生效；车机上的硬件「媒体」键被 BYD 窗口管理器拦截，普通应用无法接管。

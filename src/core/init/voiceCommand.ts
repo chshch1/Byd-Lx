@@ -115,6 +115,9 @@ const handleVoiceCommand = async(params: VoiceCommandParams, isRetry = false) =>
 
 export const initVoiceCommand = async() => {
   setVoiceTipEnabled(isTipEnabled())
+  // 冷启动时 AppState 直接就是 active，不会触发下面的 change 事件，
+  // 所以启动时先主动补注册一次，避免小迪的第三方音乐白名单里一直没有本应用
+  try { reregisterVoice() } catch {}
   const subscription = DeviceEventEmitter.addListener(EVENT_NAME, handleVoiceCommand)
   AppState.addEventListener('change', state => {
     if (state === 'active') reregisterVoice()
