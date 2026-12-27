@@ -16,7 +16,11 @@ const reportVoiceTrack = async(playing: boolean) => {
   try {
     const track = await TrackPlayer.getActiveTrack()
     if (!track?.title) return
-    reportVoiceState(playing, String(track.title), String(track.artist ?? ''))
+    let position: number | undefined
+    try {
+      position = await TrackPlayer.getPosition()
+    } catch {}
+    reportVoiceState(playing, String(track.title), String(track.artist ?? ''), position)
   } catch (err: any) {
     console.log('reportVoiceTrack error:', err?.message)
   }

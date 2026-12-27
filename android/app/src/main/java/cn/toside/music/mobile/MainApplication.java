@@ -15,6 +15,7 @@ import cn.toside.music.mobile.crypto.CryptoPackage;
 import cn.toside.music.mobile.lyric.LyricPackage;
 import cn.toside.music.mobile.userApi.UserApiPackage;
 import cn.toside.music.mobile.utils.UtilsPackage;
+import cn.toside.music.mobile.voice.BydDilinkVoice;
 import cn.toside.music.mobile.voice.VoicePackage;
 import cn.toside.music.mobile.voice.VoiceRegistrar;
 
@@ -72,6 +73,7 @@ public class MainApplication extends NavigationApplication {
     // 所以每次进程启动都补注册一次（对照 ddmusic：注册只认酷我/酷狗/网易云 IoT 等包名，
     // 本应用用的 com.netease.cloudmusic.iot 在名单内）。
     VoiceRegistrar.register(this);
+    BydDilinkVoice.register(this);
 
     if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
       // If you opted-in for the New Architecture, we load the native entry point for this app.

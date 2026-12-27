@@ -28,9 +28,13 @@ export const clearPendingCommand = () => {
   }
 }
 
-export const reportVoiceState = (playing: boolean, title: string, artist: string) => {
+export const reportVoiceState = (playing: boolean, title: string, artist: string, positionMs?: number) => {
   try {
-    VoiceModule.reportState(playing, title, artist)
+    if (positionMs != null && Number.isFinite(positionMs)) {
+      VoiceModule.reportStateWithPosition(playing, title, artist, positionMs)
+    } else {
+      VoiceModule.reportState(playing, title, artist)
+    }
   } catch (err: any) {
     console.log('reportVoiceState error:', err?.message)
   }

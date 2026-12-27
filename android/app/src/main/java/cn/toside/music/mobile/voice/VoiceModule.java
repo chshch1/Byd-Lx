@@ -34,7 +34,12 @@ public class VoiceModule extends ReactContextBaseJavaModule {
 
   @ReactMethod
   public void reportState(boolean playing, String title, String artist) {
-    VoiceStateReporter.report(getReactApplicationContext(), playing, title, artist);
+    VoiceStateReporter.report(getReactApplicationContext(), playing, title, artist, -1);
+  }
+
+  @ReactMethod
+  public void reportStateWithPosition(boolean playing, String title, String artist, double positionMs) {
+    VoiceStateReporter.report(getReactApplicationContext(), playing, title, artist, (long) positionMs);
   }
 
   @ReactMethod

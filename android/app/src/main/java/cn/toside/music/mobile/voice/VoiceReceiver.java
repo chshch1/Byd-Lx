@@ -143,8 +143,8 @@ public class VoiceReceiver extends BroadcastReceiver {
     }
   }
 
-  private void dispatch(@NonNull Context context, @NonNull String type, @Nullable String keyword,
-                        @Nullable String artist, @Nullable String playerAction) {
+  public static void dispatch(@NonNull Context context, @NonNull String type, @Nullable String keyword,
+                              @Nullable String artist, @Nullable String playerAction) {
     Log.d(TAG, "dispatch: type=" + type + " keyword=" + keyword + " artist=" + artist + " cmd=" + playerAction);
     String keywordValue = keyword == null ? null : truncate(keyword, 200);
     String artistValue = artist == null ? null : truncate(artist, 200);
@@ -164,7 +164,7 @@ public class VoiceReceiver extends BroadcastReceiver {
     launchApp(context);
   }
 
-  private void launchApp(@NonNull Context context) {
+  private static void launchApp(@NonNull Context context) {
     try {
       Intent launch = new Intent(context, MainActivity.class);
       launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -184,7 +184,7 @@ public class VoiceReceiver extends BroadcastReceiver {
   }
 
   @Nullable
-  private ReactContext getReactContext(@NonNull Context context) {
+  private static ReactContext getReactContext(@NonNull Context context) {
     try {
       MainApplication app = (MainApplication) context.getApplicationContext();
       ReactInstanceManager rim = app.getReactNativeHost().getReactInstanceManager();
@@ -251,7 +251,7 @@ public class VoiceReceiver extends BroadcastReceiver {
     return null;
   }
 
-  private String stripPlayPrefix(String raw) {
+  public static String stripPlayPrefix(String raw) {
     String s = raw.trim();
     String[] prefixes = {"播放", "来一首", "来首", "放一首", "放首", "播放一下", "给我播放", "想听", "我想听", "听听", "来听"};
     for (String p : prefixes) {
@@ -275,7 +275,7 @@ public class VoiceReceiver extends BroadcastReceiver {
     return s.isEmpty() ? null : s;
   }
 
-  private String truncate(@NonNull String s, int max) {
+  private static String truncate(@NonNull String s, int max) {
     return s.length() > max ? s.substring(0, max) : s;
   }
 

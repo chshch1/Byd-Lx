@@ -26,5 +26,7 @@ public final class VoiceRegistrar {
     } catch (Exception e) {
       Log.w(TAG, "register failed", e);
     }
+    // DiLink 100 / 新版小迪使用 AUTOVOICE_MEDIA_REGISTER + AIDL 协议，老 FUNCTION_UPDATE 已不够用
+    BydDilinkVoice.register(context);
   }
 }

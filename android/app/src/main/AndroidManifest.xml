@@ -196,6 +196,20 @@
         </intent-filter>
       </receiver>
 
+      <!-- DiLink 100 / 新版小迪语音协议（AUTOVOICE_MEDIA_REGISTER + AUTOVOICE_COMMON_*） -->
+      <receiver
+        android:name=".voice.BydVoiceReceiver"
+        android:exported="true"
+        tools:ignore="ExportedReceiver">
+        <intent-filter>
+          <action android:name="com.byd.action.AUTOVOICE_MEDIA_REGISTER" />
+          <action android:name="com.byd.action.AUTOVOICE_COMMON_CONTROL" />
+          <action android:name="com.byd.action.AUTOVOICE_COMMON_OPERATION" />
+          <action android:name="com.byd.action.AUTOVOICE_COMMON_QUERY" />
+          <action android:name="com.byd.action.AUTOVOICE_COMMON_RESULT" />
+        </intent-filter>
+      </receiver>
+
       <!-- Define a FileProvider for API24+ -->
       <!-- note this is the authority name used by other modules like rn-fetch-blob, easy to have conflicts -->
       <provider
