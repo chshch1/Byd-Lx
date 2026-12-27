@@ -621,3 +621,37 @@ export const setUserApiAllowShowUpdateAlert = async(id: string, enable: boolean)
   targetApi.allowShowUpdateAlert = enable
   await saveData(userApiPrefix, userApis)
 }
+
+export interface UserApiSyncData {
+  list: LX.UserApi.UserApiInfo[]
+  scripts: Record<string, string>
+}
+
+const normalizeUserApiInfo = (info: LX.UserApi.UserApiInfo): LX.UserApi.UserApiInfo => {
+  const target = { ...info } as LX.UserApi.UserApiInfo & { script?: string }
+  // 列表里不存脚本正文，脚本单独按 id 存
+  delete target.script
+  return target
+}
+
+// 同步用：音源列表 + 每个音源的脚本正文
+export const getUserApiSyncData = async(): Promise<UserApiSyncData> => {
+  const list = (await getUserApiList()).map(normalizeUserApiInfo)
+  const scripts: Record<string, string> = {}
+  for (const info of list) {
+    scripts[info.id] = await getData<string>(`${userApiPrefix}${info.id}`) ?? ''
+  }
+  return { list, scripts }
+}
+
+// 同步用：整份覆盖本机音源（列表 + 脚本），id 保持原样，避免前后端 id 对不上
+export const setUserApiSyncData = async(data: UserApiSyncData): Promise<LX.UserApi.UserApiInfo[]> => {
+  const list = (data.list ?? []).map(normalizeUserApiInfo)
+  const pairs: Array<[string, any]> = [[userApiPrefix, list]]
+  for (const info of list) {
+    pairs.push([`${userApiPrefix}${info.id}`, data.scripts?.[info.id] ?? ''])
+  }
+  await saveDataMultiple(pairs)
+  userApis = list
+  return [...list]
+}

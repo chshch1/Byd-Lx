@@ -17,6 +17,7 @@ import cn.toside.music.mobile.userApi.UserApiPackage;
 import cn.toside.music.mobile.utils.UtilsPackage;
 import cn.toside.music.mobile.voice.VoicePackage;
 import cn.toside.music.mobile.voice.VoiceRegistrar;
+import cn.toside.music.mobile.voice.byd.BydMediaBridge;
 
 public class MainApplication extends NavigationApplication {
 
@@ -72,6 +73,8 @@ public class MainApplication extends NavigationApplication {
     // 所以每次进程启动都补注册一次（对照 ddmusic：注册只认酷我/酷狗/网易云 IoT 等包名，
     // 本应用用的 com.netease.cloudmusic.iot 在名单内）。
     VoiceRegistrar.register(this);
+    // DiLink 100 新版小迪走 AIDL 注册（老协议广播在新版固件无效），两条通道都注册
+    BydMediaBridge.register(this);
 
     if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
       // If you opted-in for the New Architecture, we load the native entry point for this app.

@@ -38,6 +38,33 @@
 
 ---
 
+## 🆕 v0.2.9 更新要点
+
+WebDAV 同步现在把**自定义音源**一起带走：音源列表和每个音源的脚本正文都写进 `lx-music-data.json` 的 `userApi` 段。
+
+- 两边都有音源时按 id 并集合并，同 id 冲突以本机为准，本机脚本为空才用另一台的；
+- 同步完成后自动刷新音源列表，并重新加载当前选中的那个音源，不用重启应用；
+- 老版本上传的文件没有 `userApi` 段，读到时不动本机音源，避免被清空。
+
+## 🆕 v0.2.8 更新要点
+
+DiLink 100（新版小迪）不吃老的 `com.byd.action.FUNCTION_UPDATE` 广播，这次补上它要的 AIDL 通道：
+
+- 进程启动后 bind `com.byd.autovoice` 的 `com.byd.action.AUTOVOICE_MEDIA_REGISTER`；
+- 用 `IBydMediaAIDL.i(包名, [1001], listener)` 注册（1001 = 音乐），监听 `IBydMediaListener` 的 a/e/m 三个回调；
+- 收到 `play` / `searchMusic` / `openFavorite` 之类指令即拉起主界面，并通过 `IBydMediaCallback.q` 回 `{"action","code","msg"}`；
+- 所有指令与回执都打在 `VoiceRegistrar` 标签下：`adb logcat -s VoiceRegistrar`。
+
+老固件（DiLink 3.0/4.0）仍走原来的广播注册，互不影响。
+
+## 🆕 v0.2.7 更新要点
+
+- **小迪注册改为照汽水音乐车机版的形状**：之前 `EXTRA_SERVICE_NAME` 填的是播放服务（RNTP 的 `MusicService`），小迪按这个名字 `startService` 并不会把界面带到前台。现在新增专用唤醒服务 `BydVoiceWakeService`（`exported`、`onBind` 返回 null、`onStartCommand` 拉起主界面后 `stopSelf`），注册时同时发两条：一条旧的播放服务格式（老固件不回退）、一条指向唤醒服务（对照汽水音乐 `BYDDLink4VoiceWakeService`）。
+- `ISCONTROL` 改为大写 `TRUE`（与汽水音乐一致），目标包名改为读取系统属性 `persist.sys.autovoice.pkgName`，读不到才用 `com.byd.autovoice`。
+- 新增 `VoiceRegisterResultReceiver` 监听 `com.byd.action.FUNCTION_UPDATE_RESULT`，注册结果（code / message）会打进日志，便于用 `adb logcat -s VoiceRegistrar` 判断到底注册上没。
+
+---
+
 ## 🆕 v0.2.6 更新要点
 
 - **修复「设为默认音乐后，喊小迪『播放音乐』仍打开车机自带音乐」**：小迪的第三方音乐白名单（`ThirdMusicDaoManger`）不是读系统设置，而是靠应用主动广播 `com.byd.action.FUNCTION_UPDATE` 注册，且这份注册表在重装、清数据、车机重启后会丢。原来只在 AppState 变 active 时注册，冷启动时 AppState 初始就是 active、不会触发事件，等于从来没注册过。现在 `MainApplication.onCreate()` 每次进程启动都补注册一次，JS 初始化时也补一次。
@@ -198,7 +225,7 @@ cd android
 ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
-产物：`android/app/build/outputs/apk/release/BydLX-v0.2.6-arm64-v8a.apk`。
+产物：`android/app/build/outputs/apk/release/BydLX-v0.2.9-arm64-v8a.apk`。
 
 低配构建机上可能遇到的两个坑（仓库内已修）：
 
@@ -209,7 +236,7 @@ cd android
 
 ## 📦 安装与车机设置
 
-1. 下载 `BydLX-v0.2.6.apk`，车机端用 U 盘或浏览器安装（需允许未知来源）。
+1. 下载 `BydLX-v0.2.9.apk`，车机端用 U 盘或浏览器安装（需允许未知来源）。
 2. 首次打开后进「设置 → 播放设置」，按需开启「语音提示」。
 3. 系统「默认音乐」/「媒体」设置里选择「洛雪音乐」——若列表里没有，重启一次车机再找（包名白名单需要开机扫描）。
 4. 方向盘：上一曲 / 下一曲 / 暂停 / 播放直接生效；车机上的硬件「媒体」键被 BYD 窗口管理器拦截，普通应用无法接管。

@@ -138,6 +138,24 @@
       </receiver>
 
 
+      <!-- 小迪语音唤醒服务：注册时 EXTRA_SERVICE_NAME 指向它，
+           小迪说「播放音乐」时 startService 本服务，拉起主界面后立即 stopSelf（对照汽水音乐 BYDDLink4VoiceWakeService） -->
+      <service
+        android:name=".voice.BydVoiceWakeService"
+        android:exported="true"
+        android:enabled="true"
+        tools:ignore="ExportedService" />
+
+      <!-- 小迪注册结果回执：只用于日志留痕，判断白名单登记成没成 -->
+      <receiver
+        android:name=".voice.VoiceRegisterResultReceiver"
+        android:exported="true"
+        tools:ignore="ExportedReceiver">
+        <intent-filter>
+          <action android:name="com.byd.action.FUNCTION_UPDATE_RESULT" />
+        </intent-filter>
+      </receiver>
+
       <!-- 比亚迪「小迪」语音中转页：由酷我车机协议拉起，静默转发后立即关闭 -->
       <activity
         android:name=".voice.VoiceRelayActivity"

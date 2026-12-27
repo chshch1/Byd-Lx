@@ -26,11 +26,11 @@ type ConfirmType = 'export' | 'import' | 'restoreLocal' | 'restoreRemote'
 const confirmCopy: Record<ConfirmType, { button: string, text: string }> = {
   export: {
     button: '导出',
-    text: '将用本机的列表与「不喜欢」数据覆盖 WebDAV 上的 lx-music-data.json，远程原有内容会被替换（覆盖前会先在本机留一份备份）。',
+    text: '将用本机的列表、自定义音源与「不喜欢」数据覆盖 WebDAV 上的 lx-music-data.json，远程原有内容会被替换（覆盖前会先在本机留一份备份）。',
   },
   import: {
     button: '导入',
-    text: '将用 WebDAV 上的 lx-music-data.json 覆盖本机的列表与「不喜欢」数据，本机原有内容会被替换（覆盖前会先留一份备份）。',
+    text: '将用 WebDAV 上的 lx-music-data.json 覆盖本机的列表、自定义音源与「不喜欢」数据，本机原有内容会被替换（覆盖前会先留一份备份）。',
   },
   restoreLocal: {
     button: '恢复本地',
@@ -146,7 +146,7 @@ export default memo(() => {
         label="启用同步"
         onChange={handleSetEnable} />
       <Text style={styles.tip} size={12} color={theme['c-500']}>
-        把列表与「不喜欢」数据存成一个 JSON 文件放在 WebDAV 上，多台设备通过它同步；「导出」用本机数据覆盖远程，「导入」用远程数据覆盖本机。
+        把列表、自定义音源（含脚本正文）与「不喜欢」数据存成一个 JSON 文件放在 WebDAV 上，多台设备通过它同步；「导出」用本机数据覆盖远程，「导入」用远程数据覆盖本机。
       </Text>
       <View style={styles.inputs}>
         <View style={styles.row}>

@@ -1,7 +1,17 @@
 import { btoa } from 'react-native-quick-base64'
 
 import settingState from '@/store/setting/state'
-import { setWebdavRemoteBackup, setWebdavSyncState, getWebdavSyncState, getWebdavRemoteBackup } from '@/utils/data'
+import {
+  setWebdavRemoteBackup,
+  setWebdavSyncState,
+  getWebdavSyncState,
+  getWebdavRemoteBackup,
+  getUserApiList,
+  getUserApiSyncData,
+  setUserApiSyncData,
+  type UserApiSyncData,
+} from '@/utils/data'
+import { setUserApiList, setUserApi } from '@/core/userApi'
 import { toMD5 } from '@/utils/tools'
 import { getLocalListData, setLocalListData } from './listEvent'
 import { getLocalDislikeData, setLocalDislikeData } from './dislikeEvent'
@@ -14,6 +24,8 @@ const APP_NAME = 'BydLX'
 export interface WebdavData {
   list: LX.Sync.List.ListData
   dislike: LX.Dislike.DislikeRules
+  // 自定义音源（列表 + 脚本正文）：老版本远端文件没有这段，读到时按空处理
+  userApi?: UserApiSyncData
 }
 
 export interface WebdavPayload {
@@ -127,26 +139,67 @@ const normalizeListData = (data: LX.Sync.List.ListData): LX.Sync.List.ListData =
   })),
 })
 
+const normalizeUserApiData = (data?: UserApiSyncData): UserApiSyncData => {
+  const list = (data?.list ?? []).map(info => {
+    const target = { ...info } as LX.UserApi.UserApiInfo & { script?: string }
+    delete target.script
+    return target
+  })
+  const sourceScripts = data?.scripts ?? {}
+  const scripts: Record<string, string> = {}
+  // 按列表顺序重建脚本表，保证同样的数据算出同样的 md5
+  for (const info of list) scripts[info.id] = sourceScripts[info.id] ?? ''
+  return { list, scripts }
+}
+
 const serializeData = (data: WebdavData) => JSON.stringify({
   list: normalizeListData(data.list),
   dislike: data.dislike ?? '',
+  userApi: normalizeUserApiData(data.userApi),
 })
 
 const getMd5 = (data: WebdavData) => toMD5(serializeData(data))
 
 export const collectLocalData = async(): Promise<WebdavData> => {
-  const [list, dislike] = await Promise.all([getLocalListData(), getLocalDislikeData()])
-  return { list, dislike }
+  const [list, dislike, userApi] = await Promise.all([
+    getLocalListData(),
+    getLocalDislikeData(),
+    getUserApiSyncData().catch(() => ({ list: [], scripts: {} })),
+  ])
+  return { list, dislike, userApi }
+}
+
+// 音源换了一批之后要让界面与原生脚本引擎跟上：
+// 更新列表并把当前选中的音源重新加载一次，不然得重启应用才生效
+const reloadUserApi = async() => {
+  try {
+    const list = await getUserApiList()
+    setUserApiList(list)
+    const active = settingState.setting['common.apiSource']
+    if (active?.startsWith('user_api_') && list.some(api => api.id == active)) {
+      await setUserApi(active)
+    }
+  } catch (err: any) {
+    log.error(`[webdav] reload user api error: ${err?.message}`)
+  }
 }
 
 const applyRemoteData = async(data: WebdavData) => {
   await setLocalListData(data.list)
   await setLocalDislikeData(data.dislike ?? '')
+  // 远端文件来自老版本时没有音源这一段，这时不要去动本机音源
+  const userApi = normalizeUserApiData(data.userApi)
+  if (userApi.list.length) {
+    await setUserApiSyncData(userApi)
+    await reloadUserApi()
+  }
 }
 
 const isLocalEmpty = (data: WebdavData) => {
   const list = data.list
-  return !list.defaultList.length && !list.loveList.length && !list.userList.length && !(data.dislike || '').trim()
+  return !list.defaultList.length && !list.loveList.length && !list.userList.length &&
+    !(data.dislike || '').trim() &&
+    !(data.userApi?.list.length)
 }
 
 const pullRemote = async(cfg: WebdavConfig) => {
@@ -236,6 +289,22 @@ const mergeDislike = (base: LX.Dislike.DislikeRules, other: LX.Dislike.DislikeRu
   return [...new Set(lines)].join('\n')
 }
 
+const mergeUserApi = (base?: UserApiSyncData, other?: UserApiSyncData): UserApiSyncData => {
+  const baseData = normalizeUserApiData(base)
+  const otherData = normalizeUserApiData(other)
+  const list = [...baseData.list]
+  const ids = new Set(list.map(info => info.id))
+  for (const info of otherData.list) {
+    if (!ids.has(info.id)) list.push(info)
+  }
+  const scripts: Record<string, string> = {}
+  for (const info of list) {
+    // 同 id 冲突时以本机为准，本机脚本为空才用另一边的
+    scripts[info.id] = baseData.scripts[info.id] || otherData.scripts[info.id] || ''
+  }
+  return { list, scripts }
+}
+
 // base 优先：先保留 base 的内容，再把 other 独有的追加进来
 export const mergeData = (base: WebdavData, other: WebdavData): WebdavData => ({
   list: {
@@ -244,6 +313,7 @@ export const mergeData = (base: WebdavData, other: WebdavData): WebdavData => ({
     userList: mergeUserLists(base.list.userList, other.list.userList),
   },
   dislike: mergeDislike(base.dislike, other.dislike),
+  userApi: mergeUserApi(base.userApi, other.userApi),
 })
 
 // 手动 / 启动时触发的同步

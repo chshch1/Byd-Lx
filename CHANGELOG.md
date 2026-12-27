@@ -8,6 +8,9 @@
 
 | 版本 | 主要内容 |
 |---|---|
+| 0.2.9 | WebDAV 同步纳入自定义音源（列表 + 脚本正文），按 id 并集合并，同步后自动重载当前音源 |
+| 0.2.8 | 新增 DiLink 100 新版小迪 AUTOVOICE AIDL 注册通道（bind `com.byd.action.AUTOVOICE_MEDIA_REGISTER` + `IBydMediaAIDL` 注册包名/音乐类型 1001 + 接收指令并拉起主界面），保留老广播注册 |
+| 0.2.7 | 小迪注册改照汽水音乐：`EXTRA_SERVICE_NAME` 指向新增的专用唤醒服务 `BydVoiceWakeService`；`ISCONTROL` 改大写 `TRUE`；目标包名读 `persist.sys.autovoice.pkgName`；新增注册结果回执日志 |
 | 0.2.6 | 修复小迪语音取不到本应用：进程启动即在 `MainApplication.onCreate` 向 `com.byd.autovoice` 注册第三方音乐白名单 |
 | 0.2.5 | WebDAV 两边都改过时默认自动合并，不再弹同步模式选择框 |
 | 0.2.4 | 修复 WebDAV「恢复本地/恢复远程」互相清空备份；媒体键只在本应用为活跃会话时拦截；补丁脚本匹配失败即中断构建；清理死代码、私钥调试脚本与文档不一致 |
