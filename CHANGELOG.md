@@ -8,6 +8,7 @@
 
 | 版本 | 主要内容 |
 |---|---|
+| 0.2.10 | 同步上游 v1.9.5：修复网易云歌曲搜索为空（接口 `/api/search/song/page`、结果按 `baseInfo` 解析） |
 | 0.2.9 | WebDAV 同步纳入自定义音源（列表 + 脚本正文），按 id 并集合并，同步后自动重载当前音源 |
 | 0.2.8 | 新增 DiLink 100 新版小迪 AUTOVOICE AIDL 注册通道（bind `com.byd.action.AUTOVOICE_MEDIA_REGISTER` + `IBydMediaAIDL` 注册包名/音乐类型 1001 + 接收指令并拉起主界面），保留老广播注册 |
 | 0.2.7 | 小迪注册改照汽水音乐：`EXTRA_SERVICE_NAME` 指向新增的专用唤醒服务 `BydVoiceWakeService`；`ISCONTROL` 改大写 `TRUE`；目标包名读 `persist.sys.autovoice.pkgName`；新增注册结果回执日志 |

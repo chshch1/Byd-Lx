@@ -38,6 +38,15 @@
 
 ---
 
+## 🆕 v0.2.10 更新要点
+
+跟上官方洛雪音乐 **v1.9.5**：修复网易云音乐（wy）歌曲搜索为空。
+
+- 搜索接口由 `/api/search/song/list/page` 改为 `/api/search/song/page`；
+- 返回列表项由 `item.baseInfo.simpleSongData` 改为直接取 `item.baseInfo`。
+
+上游 v1.9.5 除此修复与版本日志外没有其他代码改动，车机二开功能不受影响。
+
 ## 🆕 v0.2.9 更新要点
 
 WebDAV 同步现在把**自定义音源**一起带走：音源列表和每个音源的脚本正文都写进 `lx-music-data.json` 的 `userApi` 段。
@@ -225,7 +234,7 @@ cd android
 ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
-产物：`android/app/build/outputs/apk/release/BydLX-v0.2.9-arm64-v8a.apk`。
+产物：`android/app/build/outputs/apk/release/BydLX-v0.2.10-arm64-v8a.apk`。
 
 低配构建机上可能遇到的两个坑（仓库内已修）：
 
@@ -236,7 +245,7 @@ cd android
 
 ## 📦 安装与车机设置
 
-1. 下载 `BydLX-v0.2.9.apk`，车机端用 U 盘或浏览器安装（需允许未知来源）。
+1. 下载 `BydLX-v0.2.10.apk`，车机端用 U 盘或浏览器安装（需允许未知来源）。
 2. 首次打开后进「设置 → 播放设置」，按需开启「语音提示」。
 3. 系统「默认音乐」/「媒体」设置里选择「洛雪音乐」——若列表里没有，重启一次车机再找（包名白名单需要开机扫描）。
 4. 方向盘：上一曲 / 下一曲 / 暂停 / 播放直接生效；车机上的硬件「媒体」键被 BYD 窗口管理器拦截，普通应用无法接管。
